@@ -1,12 +1,12 @@
-// 플레이 기록 → 비공개 저장소의 월별 이슈에 댓글로 남김 (기본: hye-jade/fableway)
+// 플레이 기록 → 비공개 저장소의 월별 이슈에 댓글로 남김 (기본: hye-jade/tilevale)
 // 닉네임이 공개되지 않도록, 대상 저장소가 비공개일 때만 기록함
 const GH = 'https://api.github.com/repos/';
 let privCache = null;
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const token = process.env.GITHUB_TOKEN, repo = process.env.LOG_REPO || process.env.REPORT_REPO || 'hye-jade/fableway';
+  const token = process.env.GITHUB_TOKEN, repo = process.env.LOG_REPO || process.env.REPORT_REPO || 'hye-jade/tilevale';
   if (!token) return res.status(204).end();
-  const head = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'fableway' };
+  const head = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'tilevale' };
   if (privCache === null || Date.now() - privCache.t > 600e3) {
     try { const r = await fetch(GH + repo, { headers: head }); const j = r.ok ? await r.json() : {}; privCache = { v: j.private === true, t: Date.now() }; }
     catch (e) { privCache = { v: false, t: Date.now() }; }
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     const list = r.ok ? await r.json() : [];
     let issue = list.find(i => i.title === title);
     if (!issue) {
-      r = await fetch(GH + repo + '/issues', { method: 'POST', headers: head, body: JSON.stringify({ title, body: '동화길 게임 시작/종료 기록 (자동)', labels: ['play-log'] }) });
+      r = await fetch(GH + repo + '/issues', { method: 'POST', headers: head, body: JSON.stringify({ title, body: '이음마을 게임 시작/종료 기록 (자동)', labels: ['play-log'] }) });
       if (!r.ok) return res.status(502).end();
       issue = await r.json();
     }

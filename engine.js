@@ -1,4 +1,4 @@
-/* Fableway — game engine (rules, tiles, scoring, bots). Pure JS, no DOM. */
+/* Tilevale — game engine (rules, tiles, scoring, bots). Pure JS, no DOM. */
 (function (root) {
 'use strict';
 // Ports: 3 per side, clockwise. N:0,1,2  E:3,4,5  S:6,7,8  W:9,10,11

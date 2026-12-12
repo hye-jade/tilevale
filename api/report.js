@@ -8,9 +8,9 @@ export default async function handler(req, res) {
   title = String(title || '').slice(0, 80).trim();
   body = String(body || '').slice(0, 6000);
   if (!title) return res.status(400).json({ error: 'empty' });
-  const r = await fetch('https://api.github.com/repos/' + (process.env.REPORT_REPO || 'hye-jade/fableway') + '/issues', {
+  const r = await fetch('https://api.github.com/repos/' + (process.env.REPORT_REPO || 'hye-jade/tilevale') + '/issues', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'fableway' },
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'tilevale' },
     body: JSON.stringify({ title, body, labels: ['bug-report'] }),
   });
   return res.status(r.ok ? 200 : 502).json({ ok: r.ok });

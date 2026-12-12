@@ -1,4 +1,4 @@
-/* Fableway — tile renderer. Ground per tile is cached; sprites are drawn in one y-sorted pass. */
+/* Tilevale — tile renderer. Ground per tile is cached; sprites are drawn in one y-sorted pass. */
 (function (root) {
 'use strict';
 const E = root.Engine;
@@ -281,11 +281,22 @@ function drawShield(ctx, x, y, h) {
   ctx.fillStyle = SC[2]; ctx.beginPath(); const cx = w / 2, cy = h * 0.45, R = h * 0.22; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ctx.fill();
   ctx.restore();
 }
+// meeples get a soft white rim + shadow so they read clearly on any tile
+function outlined(im) {
+  if (im._ol) return im._ol; const pad = Math.max(3, Math.round(im.height * 0.035)), c = document.createElement('canvas'); c.width = im.width + pad * 2; c.height = im.height + pad * 2; const x = c.getContext('2d');
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; x.drawImage(im, pad + Math.cos(a) * pad, pad + Math.sin(a) * pad); }
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; x.drawImage(im, pad, pad);
+  return (im._ol = { c, pad });
+}
 function drawSprite(ctx, s, x, y, scale, alpha) {
   const h = s.h * scale;
   if (s.n === 'shield') return drawShield(ctx, x, y, h);
   const im = IMG[THEME + '/' + s.n] || IMG[s.n]; if (!im) return;
   const w = h * im.width / im.height;
+  if (s.meeple || /^m-/.test(s.n)) { const o = outlined(im), k = h / im.height, W = o.c.width * k, H = o.c.height * k;
+    ctx.save(); if (alpha != null) ctx.globalAlpha = alpha; ctx.shadowColor = 'rgba(25,20,45,.45)'; ctx.shadowBlur = Math.max(3, h * 0.08); ctx.shadowOffsetY = Math.max(1, h * 0.03);
+    if (s.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(o.c, -W / 2, y - h - o.pad * k, W, H); } else ctx.drawImage(o.c, x - W / 2, y - h - o.pad * k, W, H);
+    ctx.restore(); return; }
   ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
   if (s.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, y - h, w, h); }
   else ctx.drawImage(im, x - w / 2, y - h, w, h);

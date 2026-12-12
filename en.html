@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fableway</title>
+<title>Tilevale</title>
 <meta name="description" content="Build a storybook land with friends, one tile at a time — an online tile-laying board game">
-<meta property="og:title" content="Fableway">
+<meta property="og:title" content="Tilevale">
 <meta property="og:description" content="Build a storybook land with friends, one tile at a time — an online tile-laying board game">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:type" content="website">
@@ -392,7 +392,7 @@ html[lang=en] .tag{letter-spacing:.1em;font-size:11.5px}
 <button class="chip langfix" data-a="lang" id="langBtn"></button>
 
 <section class="screen on" id="home"><div class="homewrap">
-  <h1 class="logo" id="logo" aria-label="동화길 Fableway"></h1>
+  <h1 class="logo" id="logo" aria-label="이음마을 Tilevale"></h1>
   <p class="tag" data-t="타일을 이어 붙여 같이 만드는 동화 마을 · 2~5명|Build a storybook land together, one tile at a time · 2–5 players"></p>
   <div class="card hcard">
     <div class="lbl" data-t="이름|Your name"></div>
@@ -448,7 +448,7 @@ const PATHLANG=(/^\/(en|ko)(\/|\.html|$)/.exec(location.pathname)||[])[1]||(docu
 let LANG=PATHLANG||(()=>{try{return localStorage.getItem('fw_lang')}catch(e){}})()||((navigator.language||'').startsWith('ko')?'ko':'en');
 const t$=(k,e)=>LANG==='en'?e:k;
 function applyLang(){
-  document.documentElement.lang=LANG;document.title=t$('동화길','Fableway');
+  document.documentElement.lang=LANG;document.title=t$('이음마을','Tilevale');
   document.querySelectorAll('[data-t]').forEach(el=>{const [k,e]=el.dataset.t.split('|');el.textContent=LANG==='en'?e:k});
   $('#langBtn').innerHTML=ic('globe',15)+`<span>${LANG==='en'?'한국어':'English'}</span>`;$('#langMenu').innerHTML=ic('globe',16)+`<span>${LANG==='en'?'한국어로 보기':'View in English'}</span>`;
   $('#bugTxt').placeholder=t$('예) 타일이 안 놓여요 / 점수가 이상해요','e.g. I can\'t place a tile / the score looks wrong');
@@ -512,7 +512,7 @@ async function applyTheme(k,boot){if(!THEMENAMES[k])k='fantasy';await Render.set
   BV.dirty=true;renderCrits();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();$('#mtray').dataset.h='';renderTray()}}if($('#final').classList.contains('on'))showFinal();if(!boot&&AU.ctx&&AU.mus)Music.setTheme(k);else Music.M.theme=k;}
 
 /* ================= logo lockups ================= */
-function renderLogo(){const el=$('#logo');if(!el)return;const en=LANG==='en';const main=en?'Fableway':'동화길',sub=en?'동화길':'FABLEWAY';
+function renderLogo(){const el=$('#logo');if(!el)return;const en=LANG==='en';const main=en?'Tilevale':'이음마을',sub=en?'이음마을':'TILEVALE';
   const star=(x,y,s,d)=>`<svg class="spk" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s" viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12 16.4 12.8 12.8 16.4 12 24 11.2 16.4 7.6 12.8 0 12 7.6 11.2 11.2 7.6 12 0Z" fill="#fff8d6"/></svg>`;
   let h;
   if(THEMEK==='medieval')h=`<div class="lg-med"><div class="lg-crest"><svg viewBox="0 0 64 72"><path d="M6 6h52v26c0 20-14 32-26 37C20 64 6 52 6 32Z" fill="#7a1f1c" stroke="#e8c879" stroke-width="3"/><path d="M14 13h36v19c0 15-10 24-18 28-8-4-18-13-18-28Z" fill="none" stroke="#e8c879" stroke-width="1.2" opacity=".7"/><path d="M32 20c-3 4-3 8 0 11 3-3 3-7 0-11zM32 31v15M26 40c2-3 4-4 6-4s4 1 6 4M24 33c3 0 6 1 8 4M40 33c-3 0-6 1-8 4" stroke="#f2dc9b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
@@ -524,7 +524,7 @@ function renderLogo(){const el=$('#logo');if(!el)return;const en=LANG==='en';con
 /* ================= state & network ================= */
 let mode=null,peer=null,hostConn=null,G=null,S=null,myId=null,roomCode='',myNameStr='';
 const conns={},lastSeen={};let lastHeard=0,reconn=null;
-const PFX='fableway-';
+const PFX='tilevale-';
 const PEER_OPTS={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:'stun:stun.cloudflare.com:3478'}],sdpSemantics:'unified-plan'}};
 const isHost=()=>mode==='host'||mode==='solo';
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -720,6 +720,7 @@ function draw(now){
   // sprites y-sorted
   list.sort((a,b)=>a.y-b.y);
   ctx.fillStyle='rgba(30,70,55,.22)';for(const it of list){if(it.s.lie)continue;ctx.save();ctx.globalAlpha=(it.a==null?1:it.a)*.9;Render.drawShadow(ctx,it.s,it.x,it.y,k);ctx.restore()}
+  const isM=it=>it.me||it.s.meeple||/^m-/.test(it.s.n||'');list.sort((a,b)=>(isM(a)-isM(b))||(a.y-b.y));
   for(const it of list){if(it.s.lie){const h=it.s.h*k;ctx.save();ctx.globalAlpha=it.a==null?1:it.a;ctx.translate(it.x,it.y-h*.12);ctx.rotate(-1.4);ctx.fillStyle='rgba(30,70,55,.25)';ctx.beginPath();ctx.ellipse(-h*.3,h*.05,h*.12,h*.45,0,0,7);ctx.fill();Render.drawSprite(ctx,it.s,h*.18,h*.3,k);ctx.restore()}
     else Render.drawSprite(ctx,it.s,it.x,it.y,k,it.a)}
   // meeple drop spots while dragging a critter

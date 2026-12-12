@@ -1,4 +1,4 @@
-/* Fableway — background music. Sampled instruments (FluidR3 GM soundfont, CC BY 3.0) arranged per theme.
+/* Tilevale — background music. Sampled instruments (FluidR3 GM soundfont, CC BY 3.0) arranged per theme.
    Music.start(ctx, out, theme) · Music.setTheme(theme) · Music.stop() */
 (function (root) {
 'use strict';
