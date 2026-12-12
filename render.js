@@ -10,21 +10,21 @@ const ROLES = ['meadow', 'cobble', 'road', 'water', 'cloister', 'inn', 'cathedra
 const THEMES = {
   fantasy: {
     tex: { meadow: 0.62, cobble: 0.36, road: 0.22, water: 0.5 },
-    build: [.46, .36, .46, .36, .46, .36, .46, .4],
+    build: [.46, .36, .46, .36, .46, .36, .46, .4], big: [7, 4, 0], mid: [2, 6], small: [1, 3, 5],
     flora: [[.38, 1], [.38, 1], [.38, 1], [.36, 1], [.17], [.16], [.15], [.15], [.16], [.15], [.14], [.13]],
     lm: { cloister: .56, inn: .4, cathedral: .72, well: .3 },
     c: { bank: '#efe2b8', waterU: '#7fcfc4', roadEdge: '#c8902f', roadHi: 'rgba(255,250,215,.28)', rail: '#efe8ff', railS: '#8b72d6', cityBase: '#e8defc', cityTint: 'rgba(245,238,255,.25)', wallSh: 'rgba(60,30,110,.28)', wallO: '#7d63c9', wallI: '#cdbff6', cren: '#f4f0ff', crenL: 'rgba(125,99,201,.55)', shield: ['#f27aac', '#f5c451', '#fff7d6'], glow: 'rgba(255,236,170,.45)' },
   },
   medieval: {
     tex: { meadow: 0.5, cobble: 0.3, road: 0.42, water: 0.5 },
-    build: [.38, .4, .46, .44, .32, .4, .38, .4],
+    build: [.38, .4, .46, .44, .32, .4, .38, .4], big: [7, 3, 2], mid: [2], small: [0, 1, 4, 5, 6],
     flora: [[.38, 1], [.38, 1], [.42, 1], [.36, 1], [.16], [.15], [.15], [.16], [.13], [.16], [.14], [.13]],
     lm: { cloister: .52, inn: .42, cathedral: .74, well: .3 },
     c: { bank: '#d8c497', waterU: '#5b9fae', roadEdge: '#8a6a3e', roadHi: 'rgba(255,240,200,.18)', rail: '#d9c6a0', railS: '#6b4e2e', cityBase: '#bfa77e', cityTint: 'rgba(255,235,200,.10)', wallSh: 'rgba(60,35,10,.3)', wallO: '#5e4426', wallI: '#c8ad80', cren: '#e8d7b2', crenL: 'rgba(94,68,38,.55)', shield: ['#2f5fb0', '#f2d27a', '#fff6d6'], glow: 'rgba(255,220,150,.35)' },
   },
   korean: {
     tex: { meadow: 0.55, cobble: 0.42, road: 0.5, water: 0.5 },
-    build: [.44, .42, .4, .42, .34, .4, .38, .36],
+    build: [.44, .42, .4, .42, .34, .4, .38, .36], big: [0, 2, 1], mid: [6, 3], small: [4, 7, 5],
     flora: [[.46, 1], [.42, 1], [.38, 1], [.38, 1], [.3, 1], [.17], [.16], [.16], [.24], [.3], [.2], [.15]],
     lm: { cloister: .54, inn: .4, cathedral: .68, well: .3 },
     c: { bank: '#e3d8bc', waterU: '#86c1ad', roadEdge: '#b19c74', roadHi: 'rgba(255,250,235,.2)', rail: '#e8e2d2', railS: '#5f584b', cityBase: '#bdb7a8', cityTint: 'rgba(255,250,240,.04)', wallSh: 'rgba(30,25,20,.32)', wallO: '#23262b', wallI: '#6a7079', cren: '#3b4048', crenL: 'rgba(255,255,255,.22)', crenSolid: 1, shield: ['#b5413a', '#e3b448', '#fff6e0'], glow: 'rgba(255,220,150,.32)' },
@@ -218,20 +218,34 @@ function baseSprites(id, n) {
   sx.setTransform(1, 0, 0, 1, 0, 0);
   // city buildings
   for (const c of g.cities) {
-    // dense packing like a real walled town: staggered grid, jittered, everything that fits inside the walls
-    const pts = [], gx = 0.145 * T, gy = 0.115 * T, an = g.anchors[c.i];
-    for (let row = 0, y = 0.12 * T; y < 1.0 * T; y += gy, row++) {
-      for (let x = (row % 2 ? 0.06 : 0.13) * T; x < 0.97 * T; x += gx) {
-        const p = [x + (rnd() - 0.5) * 0.05 * T, y + (rnd() - 0.5) * 0.04 * T];
+    // a town, not a pattern: one landmark per city piece, smaller houses around it, little gardens between
+    const TB = TH(), pts = [], gx = 0.128 * T, gy = 0.098 * T, an = g.anchors[c.i];
+    for (let row = 0, y = 0.13 * T; y < 1.0 * T; y += gy, row++) {
+      for (let x = (row % 2 ? 0.07 : 0.155) * T; x < 0.97 * T; x += gx) {
+        const p = [x + (rnd() - 0.5) * 0.06 * T, y + (rnd() - 0.5) * 0.05 * T];
         if (p[1] > 0.99 * T || !sx.isPointInPath(c.fill, p[0], p[1] - 0.02 * T)) continue;
-        if (c.wall) { sx.lineWidth = 0.15 * T; if (sx.isPointInStroke(c.wall, p[0], p[1])) continue; }
-        if (c.cat && Math.hypot(p[0] - T / 2, (p[1] - T * 0.58) * 1.3) < 0.26 * T) continue;
+        if (c.wall) { sx.lineWidth = 0.16 * T; if (sx.isPointInStroke(c.wall, p[0], p[1])) continue; }
+        if (c.cat && Math.hypot(p[0] - T / 2, (p[1] - T * 0.58) * 1.3) < 0.27 * T) continue;
         if (Math.hypot(an[0] - p[0], an[1] - p[1]) < 0.085 * T) continue;
-        if (rnd() < 0.08) continue;
         pts.push(p);
       }
     }
-    for (const p of pts) { const bi = Math.floor(rnd() * 8); L.push({ n: 'b' + bi, x: p[0], y: p[1], h: TH().build[bi] * T * (0.66 + rnd() * 0.14), flip: rnd() < 0.35 }); }
+    // landmark = point closest to the city's own centre
+    let focal = -1;
+    if (!c.cat && pts.length) { const cx = c.sides.length === 4 ? [T / 2, T / 2] : an; let bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - cx[0], p[1] - cx[1] - 0.06 * T); if (d < bd) { bd = d; focal = i; } }); }
+    const placed = [];
+    const pickNear = (p, list) => { const near = placed.filter(q => Math.hypot(q.x - p[0], q.y - p[1]) < 0.2 * T).map(q => q.bi); const ok = list.filter(i => !near.includes(i)); const L2 = ok.length ? ok : list; return L2[Math.floor(rnd() * L2.length)]; };
+    pts.forEach((p, i) => {
+      let bi, sc;
+      if (i === focal) { bi = TB.big[Math.floor(rnd() * TB.big.length)]; sc = 0.95 + rnd() * 0.08; }
+      else { const r0 = rnd(); const FL = TB.flora;
+        if (r0 < 0.12 && pts.length > 3) { const trees = FL.map((f, k) => f[1] ? k : -1).filter(k => k >= 0); const fk = trees[Math.floor(rnd() * trees.length)]; L.push({ n: 'f' + fk, x: p[0], y: p[1], h: FL[fk][0] * T * 0.62, flip: rnd() < 0.5 }); return; }
+        if (r0 < 0.3 && pts.length > 3) { const small = FL.map((f, k) => f[1] ? -1 : k).filter(k => k >= 0); const fk = small[Math.floor(rnd() * small.length)]; L.push({ n: 'f' + fk, x: p[0], y: p[1], h: FL[fk][0] * T * 0.8, flip: rnd() < 0.5 }); return; }
+        if (r0 < 0.5) { bi = pickNear(p, TB.mid); sc = 0.62 + rnd() * 0.1; }
+        else { bi = pickNear(p, TB.small); sc = 0.52 + rnd() * 0.12; } }
+      placed.push({ bi, x: p[0], y: p[1] });
+      L.push({ n: 'b' + bi, x: p[0], y: p[1], h: TB.build[bi] * T * sc, flip: rnd() < 0.35 });
+    });
     if (c.cat) L.push({ n: 'cathedral', x: T / 2, y: T * 0.62, h: TH().lm.cathedral * T });
     if (c.sh) { // shield banner at a free point
       let p = null; for (let k = 0; k < 40 && !p; k++) { const q = [0.12 * T + rnd() * 0.76 * T, 0.12 * T + rnd() * 0.76 * T]; if (sx.isPointInPath(c.fill, q[0], q[1]) && !L.some(s => s.n === 'shield' && Math.hypot(s.x - q[0], s.y - q[1]) < 0.12 * T)) { sx.lineWidth = 0.14 * T; if (!c.wall || !sx.isPointInStroke(c.wall, q[0], q[1])) p = q; } }
