@@ -13,7 +13,7 @@
 <link rel="icon" href="/assets/m-blue.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Gowun+Batang:wght@700&family=Nanum+Myeongjo:wght@800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -228,6 +228,37 @@ body[data-theme=korean] .tray.mine{box-shadow:0 10px 34px rgba(181,65,58,.25),in
 .tp.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tpick.big .tp{height:40px;font-size:14px}.tpick.big .tp i{width:32px;height:32px}
 .homefoot{flex-wrap:wrap}
+
+/* ======== theme skins ======== */
+.card{position:relative}
+body[data-theme=medieval]{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body[data-theme=medieval] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp){background:linear-gradient(170deg,rgba(252,243,220,.93),rgba(236,219,184,.9)),var(--grain);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1.5px solid #8a6a3e;box-shadow:0 8px 22px rgba(60,35,10,.28),inset 0 0 0 2px rgba(255,248,230,.7),inset 0 0 0 3px rgba(184,147,90,.45)}
+body[data-theme=medieval] .card{background:linear-gradient(170deg,rgba(252,244,224,.95),rgba(234,215,176,.93)),var(--grain);border:2px solid #7a5a34;border-radius:14px;box-shadow:0 20px 50px rgba(50,30,10,.35),inset 0 0 0 5px rgba(255,248,230,.65),inset 0 0 0 6px #b8935a}
+body[data-theme=medieval] :is(.disp,.title,.pc .sc,.code b,.pod .bar b,.bd .tot){font-family:'Cinzel','Nanum Myeongjo',serif;letter-spacing:0}
+body[data-theme=medieval] .title{text-shadow:0 3px 0 #5e4426,0 6px 14px rgba(40,25,5,.55);color:#fbefd2}
+body[data-theme=medieval] .btn{border-radius:12px;background:linear-gradient(#4b7d9b,#3a6782);box-shadow:0 4px 0 #284a5e,0 8px 16px rgba(40,25,5,.3),inset 0 0 0 2px rgba(255,222,160,.55)}
+body[data-theme=medieval] .btn.pink{background:linear-gradient(#cc6646,#ae4b2f);box-shadow:0 4px 0 #7d3420,0 8px 16px rgba(40,25,5,.3),inset 0 0 0 2px rgba(255,222,160,.55)}
+body[data-theme=medieval] .btn.soft{background:linear-gradient(#fbf1d8,#ead7ae);color:#3a2e22;box-shadow:0 4px 0 #9c7c4c,0 8px 16px rgba(40,25,5,.2),inset 0 0 0 1px #b8935a}
+body[data-theme=medieval] :is(.pc,.tray,.ib,.rx button){border-radius:12px}body[data-theme=medieval] .tray{border-radius:18px}
+body[data-theme=medieval] :is(.crit,.pl,.opt,.in,.rb){background:rgba(255,250,236,.7);border-color:#c9ab78}
+body[data-theme=medieval] .tp.on,body[data-theme=korean] .tp.on{background:var(--ink);color:#fff}
+body[data-theme=korean]{--fiber:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.02 .6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .36  0 0 0 0 .3  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body[data-theme=korean] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp){background:linear-gradient(rgba(250,247,238,.94),rgba(243,237,222,.92)),var(--fiber);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  border:1px solid #3a3530;border-radius:6px;box-shadow:0 8px 20px rgba(30,25,20,.22)}
+body[data-theme=korean] .tray{border-radius:8px}body[data-theme=korean] :is(.hint,.tp){border-radius:4px}
+body[data-theme=korean] .card{background:linear-gradient(rgba(251,248,240,.96),rgba(244,238,224,.95)),var(--fiber);border:1px solid #3a3530;border-radius:8px;box-shadow:0 22px 50px rgba(30,25,20,.3)}
+body[data-theme=korean] :is(.card,.tray)::before{content:'';position:absolute;left:18px;right:18px;top:-1px;height:5px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#2f5f9e 0 20%,#b5413a 20% 40%,#e3b448 40% 60%,#f6f2e8 60% 80%,#2b2a28 80%)}
+body[data-theme=korean] :is(.disp,.title,.pc .sc,.code b,.pod .bar b,.bd .tot){font-family:'Gowun Batang',serif;letter-spacing:0}
+body[data-theme=korean] .title{color:#fbf6ea;text-shadow:0 2px 0 #2b2a28,0 6px 18px rgba(20,15,10,.6)}
+body[data-theme=korean] .btn{border-radius:6px;background:#2f6f68;box-shadow:0 3px 0 #1d4a45,0 8px 16px rgba(20,15,10,.25)}
+body[data-theme=korean] .btn.pink{background:#b5413a;box-shadow:0 3px 0 #7f2b26,0 8px 16px rgba(20,15,10,.25)}
+body[data-theme=korean] .btn.soft{background:#fbf8f0;color:#2e2b27;border:1px solid #3a3530;box-shadow:0 3px 0 #8f877a}
+body[data-theme=korean] :is(.crit,.pl,.opt,.in,.rb){background:rgba(255,253,247,.75);border-color:#bdb3a0;border-radius:6px}
+body[data-theme=korean] :is(.crit,.pl){border-radius:8px}
+body[data-theme=korean] .deck i{border-radius:4px}body[data-theme=korean] .hand,body[data-theme=korean] .hand canvas{border-radius:4px}
+body[data-theme=medieval] .deck i{border-radius:10px}
 </style>
 </head>
 <body>
@@ -278,6 +309,7 @@ body[data-theme=korean] .tray.mine{box-shadow:0 10px 34px rgba(181,65,58,.25),in
 
 <script src="/engine.js"></script>
 <script src="/render.js"></script>
+<script src="/music.js"></script>
 <script>
 'use strict';
 /* ================= i18n ================= */
@@ -300,7 +332,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 /* ================= critters ================= */
 const CRIT=[{k:'blue',ko:'토끼',en:'Bunny',bot:['토실이','Bun']},{k:'red',ko:'여우',en:'Fox',bot:['여우비','Foxy']},{k:'green',ko:'개구리',en:'Frog',bot:['개굴이','Ribbit']},{k:'yellow',ko:'오리',en:'Duckling',bot:['뽀야','Ducky']},{k:'purple',ko:'고양이',en:'Kitten',bot:['나비','Whiskers']}];
 const HEX={blue:'#5b9ee8',red:'#ef6a4f',green:'#4fb36a',yellow:'#efb51e',purple:'#a07fe0'};
-const IMGSRC=k=>'/assets/m-'+k+'.webp';
+const IMGSRC=k=>'/assets/'+(THEMEK&&THEMEK!=='fantasy'?THEMEK+'/':'')+'m-'+k+'.webp';
 let myCrit=(()=>{try{return localStorage.getItem('fw_cr')}catch(e){}})()||CRIT[Math.floor(Math.random()*5)].k;
 function renderCrits(){$('#crits').innerHTML=CRIT.map(c=>`<button class="crit${c.k===myCrit?' on':''}" data-a="crit" data-k="${c.k}" style="--c:${HEX[c.k]}" title="${t$(c.ko,c.en)}"><img src="${IMGSRC(c.k)}" alt="${t$(c.ko,c.en)}"></button>`).join('')}
 try{$('#nameIn').value=localStorage.getItem('fw_name')||''}catch(e){}
@@ -311,7 +343,7 @@ try{AU.sfx=localStorage.getItem('fw_sfx')!=='0';AU.mus=localStorage.getItem('fw_
 function au(){if(!AU.ctx){try{const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;AU.sg=c.createGain();AU.sg.gain.value=.55;AU.sg.connect(c.destination);AU.mg=c.createGain();AU.mg.gain.value=0;
   // soft reverb
   const len=c.sampleRate*2.2,buf=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  AU.rv=c.createConvolver();AU.rv.buffer=buf;const rg=c.createGain();rg.gain.value=.35;AU.rv.connect(rg);rg.connect(c.destination);AU.mg.connect(c.destination);AU.mg.connect(AU.rv);AU.sg.connect(AU.rv)}catch(e){}}
+  AU.rv=c.createConvolver();AU.rv.buffer=buf;const rg=c.createGain();rg.gain.value=.35;AU.rv.connect(rg);rg.connect(c.destination);AU.mg.connect(c.destination);AU.sg.connect(AU.rv)}catch(e){}}
   if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}
 function tone(f,t0,dur,type,vol,dest,glide){const c=AU.ctx;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(glide)o.frequency.exponentialRampToValueAtTime(glide,t0+dur*.6);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||AU.sg);o.start(t0);o.stop(t0+dur+.05)}
@@ -329,26 +361,8 @@ function sfx(k){if(!AU.sfx||!au())return;const t=AU.ctx.currentTime+.01;
   else if(k==='fin'){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,t+i*.13,.6,'triangle',.14))}
   else if(k==='pop'){tone(1200,t,.08,'sine',.12,null,1800)}}
 // music box: gentle pentatonic loop
-// per-theme music
-const MUS={
-  fantasy:{beat:.42,base:523.25,mel:[[0,2],[4,1],[7,1],[9,2],[7,1],[4,1],[2,2],[4,1],[0,1],[2,4],[0,2],[4,1],[7,1],[12,2],[9,1],[7,1],[9,2],[7,1],[4,1],[7,4]],
-    note(f,t,d,b){tone(f,t,d*b*1.6,'sine',.05,AU.mg);tone(f*2,t,d*b*.9,'sine',.012,AU.mg)},
-    every(step,t,b){if(step%5===0){const ch=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]][Math.floor(step/5)%4];ch.forEach((s,i)=>tone(130.81*Math.pow(2,s/12),t+i*.03,b*5,'triangle',.018,AU.mg))}}},
-  medieval:{beat:.3,base:293.66,mel:[[0,2],[3,1],[5,1],[7,2],[5,1],[3,1],[2,2],[0,1],[-2,1],[0,4],[7,2],[9,1],[10,1],[12,2],[10,1],[9,1],[7,2],[5,1],[3,1],[2,4],[0,2],[2,1],[3,1],[5,3],[3,1],[2,2],[0,4]],
-    note(f,t,d,b){tone(f,t,Math.min(1.2,d*b*1.5),'triangle',.055,AU.mg);tone(f*2.003,t+.012,.35,'sine',.014,AU.mg);tone(f*.5,t,.25,'triangle',.01,AU.mg)},
-    every(step,t,b){if(step%8===0){[146.83,220].forEach(f=>tone(f,t,b*10,'sine',.022,AU.mg))}if(step%2===0)noise(t,.18,.06,220,AU.mg)}},
-  korean:{beat:.5,base:196,mel:[[7,3],[9,1],[12,2],[9,1],[7,1],[5,3],[7,1],[2,2],[0,4],[5,2],[7,1],[9,1],[12,3],[14,1],[12,2],[9,2],[7,4],[0,2],[2,1],[5,1],[7,4]],
-    note(f,t,d,b){tone(f*1.06,t,Math.min(2.2,d*b*1.8),'triangle',.06,AU.mg,f);tone(f*2,t+.02,.5,'sine',.012,AU.mg);
-      if(d>=3){const o=AU.ctx.createOscillator(),g=AU.ctx.createGain(),l=AU.ctx.createOscillator(),lg=AU.ctx.createGain();o.type='sine';o.frequency.value=f*2;l.frequency.value=5.2;lg.gain.value=f*.012;l.connect(lg);lg.connect(o.frequency);
-        g.gain.setValueAtTime(0,t+.3);g.gain.linearRampToValueAtTime(.018,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+d*b*1.6);o.connect(g);g.connect(AU.mg);o.start(t+.3);l.start(t+.3);o.stop(t+d*b*1.7);l.stop(t+d*b*1.7)}},
-    drums:{every:.5,pat:['dung','','deok','dung','deok','']},
-    every(){}},
-};
-function musTick(){if(!AU.ctx)return;const c=AU.ctx;const M=MUS[THEMEK]||MUS.fantasy;const beat=M.beat;
-  while(AU.next<c.currentTime+.6){const [n,d]=M.mel[AU.step%M.mel.length];const f=M.base*Math.pow(2,n/12);M.note(f,AU.next,d,beat);M.every(AU.step,AU.next,beat);AU.next+=d*beat;AU.step++}
-  if(M.drums){AU.dn=AU.dn||c.currentTime;while(AU.dn<c.currentTime+.6){const k=M.drums.pat[AU.di%M.drums.pat.length];if(k==='dung')noise(AU.dn,.32,.12,140,AU.mg);else if(k==='deok')noise(AU.dn,.05,.05,2600,AU.mg);AU.di=(AU.di||0)+1;AU.dn+=M.drums.every}}}
 function musSet(){if(!au())return;const on=AU.mus;AU.mg.gain.cancelScheduledValues(AU.ctx.currentTime);AU.mg.gain.linearRampToValueAtTime(on?.9:0,AU.ctx.currentTime+.8);
-  if(on&&!AU.timer){AU.next=AU.ctx.currentTime+.1;AU.timer=setInterval(musTick,200)}if(!on&&AU.timer){setTimeout(()=>{if(!AU.mus){clearInterval(AU.timer);AU.timer=0}},900)}
+  if(on){Music.start(AU.ctx,AU.mg,THEMEK,'/assets/sound/')}else setTimeout(()=>{if(!AU.mus)Music.stop()},900)
   $('#musBtn').classList.toggle('off',!AU.mus);$('#sfxBtn').textContent=AU.sfx?'🔊':'🔈';$('#sfxBtn').classList.toggle('off',!AU.sfx)}
 addEventListener('pointerdown',()=>{if(!AU.ctx){au();musSet()}},{once:true});
 
@@ -358,7 +372,7 @@ const THEMEBG={fantasy:'#a5dcc6',medieval:'#b2c68a',korean:'#cdd6ba'};
 let THEMEK=(()=>{try{return localStorage.getItem('fw_theme')}catch(e){}})()||'fantasy';if(!THEMENAMES[THEMEK])THEMEK='fantasy';
 function renderTPick(){const h=Object.entries(THEMENAMES).map(([k,v])=>`<button class="tp${k===THEMEK?' on':''}" data-a="theme" data-k="${k}" style="--th:url(/assets/${k}/hero.webp)"><i></i>${LANG==='en'?v[1]:v[0]}</button>`).join('');document.querySelectorAll('[data-tp]').forEach(el=>{if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}})}
 async function applyTheme(k,boot){if(!THEMENAMES[k])k='fantasy';await Render.setTheme(k);THEMEK=k;try{localStorage.setItem('fw_theme',k)}catch(e){}document.body.dataset.theme=k;renderTPick();
-  BV.dirty=true;if(S&&S.game){renderTray()}if(!boot&&AU.ctx){AU.step=0;AU.di=0;AU.dn=AU.ctx.currentTime+.1;AU.next=AU.ctx.currentTime+.15}}
+  BV.dirty=true;renderCrits();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();$('#mtray').dataset.h='';renderTray()}}if($('#final').classList.contains('on'))showFinal();if(!boot&&AU.ctx&&AU.mus)Music.setTheme(k);else Music.M.theme=k;}
 /* ================= state & network ================= */
 let mode=null,peer=null,hostConn=null,G=null,S=null,myId=null,roomCode='',myNameStr='';
 const conns={},lastSeen={};let lastHeard=0,reconn=null;
@@ -737,7 +751,7 @@ function renderRules(){$('#rulesBody').innerHTML=LANG==='en'?`<h2 class="disp">H
   <p>Finished features return your critter. Most critters on a feature wins it; ties share. Unfinished features score less at the end.</p>
   <h4>Expansions</h4><p><span class="ic">🌊</span><b>River</b> — the game begins by laying the river tiles. <span class="ic">🏰</span><b>Inns & Cathedrals</b> — roads with an inn ×2, castles with a cathedral ×3, but 0 if unfinished. ⭐ Your big critter counts as 2.</p>
   <h4>Controls</h4><p>Drag to move · scroll/pinch to zoom · tap a glowing cell, tap again to rotate (R) · ✓ to place (Enter).</p>
-  <div class="ovbtns" style="margin-top:14px"><button class="btn sm" data-a="close">Got it!</button></div>`:`<h2 class="disp">게임 방법</h2>
+  <p style="font-size:11px;color:var(--ink2);margin-top:12px">Music samples: FluidR3 GM soundfont (CC BY 3.0)</p><div class="ovbtns" style="margin-top:14px"><button class="btn sm" data-a="close">Got it!</button></div>`:`<h2 class="disp">게임 방법</h2>
   <p>차례대로 타일을 한 장씩 놓아요. 맞닿는 변이 모두 맞아야 해요 — 성은 성끼리, 길은 길끼리, 들판은 들판끼리.</p>
   <p>타일을 놓은 뒤, 그 타일 위의 성·길·들판·버섯집 중 하나에 <b>내 동물 미플(7개)</b>을 올릴 수 있어요. 이미 다른 미플이 있는 이어진 지형에는 못 올려요.</p>
   <h4>점수</h4>
@@ -748,7 +762,7 @@ function renderRules(){$('#rulesBody').innerHTML=LANG==='en'?`<h2 class="disp">H
   <p>완성되면 점수를 받고 미플이 돌아와요. 미플이 더 많은 사람이 점수를 가져가고, 같으면 나눠 가져요. 못 끝낸 건 게임 끝에 조금만 점수를 받아요.</p>
   <h4>확장</h4><p><span class="ic">🌊</span><b>강</b> — 처음엔 강 타일부터 이어요. <span class="ic">🏰</span><b>여관과 대성당</b> — 여관 있는 길은 ×2, 대성당 있는 성은 ×3 (대신 못 끝내면 0점). ⭐ 큰 미플은 2명분이에요.</p>
   <h4>조작</h4><p>끌어서 이동 · 휠/두 손가락으로 확대 · 반짝이는 칸 탭 → 다시 탭하면 회전(R) · ✓로 놓기(Enter)</p>
-  <div class="ovbtns" style="margin-top:14px"><button class="btn sm" data-a="close">알겠어요!</button></div>`}
+  <p style="font-size:11px;color:var(--ink2);margin-top:12px">음악 샘플: FluidR3 GM 사운드폰트 (CC BY 3.0)</p><div class="ovbtns" style="margin-top:14px"><button class="btn sm" data-a="close">알겠어요!</button></div>`}
 
 /* ================= bug report ================= */
 const ERRLOG=[];addEventListener('error',e=>{ERRLOG.push(String(e.message).slice(0,200));if(ERRLOG.length>8)ERRLOG.shift()});

@@ -38,7 +38,7 @@ function load(base, theme) {
   base = base || 'assets/'; api.base = base; theme = theme || THEME;
   const jobs = [];
   if (!loaded._m) { loaded._m = 1; for (const m of MEEPLES) jobs.push(loadImg(m, base + m + '.webp')); }
-  if (!loaded[theme]) { loaded[theme] = Promise.all(ROLES.map(r => loadImg(theme + '/' + r, base + theme + '/' + r + '.webp'))); }
+  if (!loaded[theme]) { const roles = theme === 'fantasy' ? ROLES : ROLES.concat(MEEPLES); loaded[theme] = Promise.all(roles.map(r => loadImg(theme + '/' + r, base + theme + '/' + r + '.webp'))); }
   jobs.push(loaded[theme]);
   return Promise.all(jobs);
 }
@@ -267,7 +267,7 @@ function drawShield(ctx, x, y, h) {
 function drawSprite(ctx, s, x, y, scale, alpha) {
   const h = s.h * scale;
   if (s.n === 'shield') return drawShield(ctx, x, y, h);
-  const im = IMG[s.meeple ? s.n : THEME + '/' + s.n] || IMG[s.n]; if (!im) return;
+  const im = IMG[THEME + '/' + s.n] || IMG[s.n]; if (!im) return;
   const w = h * im.width / im.height;
   ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
   if (s.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, y - h, w, h); }
@@ -275,7 +275,7 @@ function drawSprite(ctx, s, x, y, scale, alpha) {
   ctx.restore();
 }
 function drawShadow(ctx, s, x, y, scale) {
-  const h = s.h * scale, im = IMG[s.meeple ? s.n : THEME + '/' + s.n] || IMG[s.n]; const w = im ? h * im.width / im.height : h * 0.8;
+  const h = s.h * scale, im = IMG[THEME + '/' + s.n] || IMG[s.n]; const w = im ? h * im.width / im.height : h * 0.8;
   ctx.beginPath(); ctx.ellipse(x + w * 0.06, y - h * 0.01, w * 0.42, Math.max(2, w * 0.13), 0, 0, 7); ctx.fill();
 }
 const MEEPLE = { blue: 'm-blue', red: 'm-red', green: 'm-green', yellow: 'm-yellow', purple: 'm-purple' };
