@@ -1,0 +1,254 @@
+/* Fableway — tile renderer. Ground per tile is cached; sprites are drawn in one y-sorted pass. */
+(function (root) {
+'use strict';
+const E = root.Engine;
+const T = 300; // tile size in cache pixels
+const IMG = {}, PAT = {};
+const SPRITES = ['m-blue', 'm-red', 'm-green', 'm-yellow', 'm-purple', 'mushroom', 'inn', 'cathedral', 'well',
+  'tree-pink', 'tree-teal', 'tree-lilac', 'tree-yellow', 'bush-pink', 'bells', 'bush-blue', 'flowers', 'shroom-red', 'shroom-pink', 'shroom-orange', 'rocks',
+  'tw-pink', 'tw-blue2', 'house-a', 'gate', 'house-b', 'tw-blue', 'house-c', 'tw-blue3'];
+const TEX = ['meadow', 'cobble', 'brick', 'water'];
+const TEXSCALE = { meadow: 0.62, cobble: 0.36, brick: 0.22, water: 0.5 };
+function load(base) {
+  base = base || 'assets/';
+  const all = SPRITES.concat(TEX).map(n => new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => res(); im.src = base + n + '.webp'; }));
+  return Promise.all(all);
+}
+const scratch = document.createElement('canvas'); scratch.width = scratch.height = T; const sx = scratch.getContext('2d');
+function pattern(ctx, name, wx, wy) {
+  const p = ctx.createPattern(IMG[name], 'repeat'); const s = TEXSCALE[name]; const P = 512 * s;
+  p.setTransform(new DOMMatrix([s, 0, 0, s, -(((wx * T) % P) + P) % P, -(((wy * T) % P) + P) % P]));
+  return p;
+}
+/* ---------- geometry ---------- */
+const C = [[0, 0], [T, 0], [T, T], [0, T]];
+const NRM = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+const MID = [[T / 2, 0], [T, T / 2], [T / 2, T], [0, T / 2]];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k];
+function portPt(p) { const s = Math.floor(p / 3), k = p % 3; const t = [0.2, 0.5, 0.8][k]; return lerp(C[s], C[(s + 1) % 4], t); }
+function bulge(path, from, to, nrm, depth) { // cubic from->to bowing along nrm
+  const c1 = add(lerp(from, to, 0.18), nrm, depth * 1.32), c2 = add(lerp(from, to, 0.82), nrm, depth * 1.32);
+  path.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], to[0], to[1]);
+}
+function cityShape(sides, multi) {
+  const fill = new Path2D(), wall = new Path2D(); const n = sides.length; const S = new Set(sides);
+  if (n === 4) { fill.rect(0, 0, T, T); return { fill, wall: null }; }
+  if (n === 1) {
+    const s = sides[0], d = (multi ? 0.25 : 0.33) * T, a = C[s], b = C[(s + 1) % 4];
+    fill.moveTo(...a); fill.lineTo(...b); bulge(fill, b, a, NRM[s], d); fill.closePath();
+    wall.moveTo(...b); bulge(wall, b, a, NRM[s], d); return { fill, wall };
+  }
+  if (n === 2) {
+    const [x, y] = sides;
+    if ((x + 2) % 4 === y) { // opposite: band
+      const a = x, d = 0.26 * T;
+      fill.moveTo(...C[a]); fill.lineTo(...C[(a + 1) % 4]); bulge(fill, C[(a + 1) % 4], C[(a + 2) % 4], NRM[(a + 1) % 4], d);
+      fill.lineTo(...C[(a + 3) % 4]); bulge(fill, C[(a + 3) % 4], C[a], NRM[(a + 3) % 4], d); fill.closePath();
+      wall.moveTo(...C[(a + 1) % 4]); bulge(wall, C[(a + 1) % 4], C[(a + 2) % 4], NRM[(a + 1) % 4], d);
+      wall.moveTo(...C[(a + 3) % 4]); bulge(wall, C[(a + 3) % 4], C[a], NRM[(a + 3) % 4], d);
+      return { fill, wall };
+    }
+    const a = (S.has(0) && S.has(3)) ? 3 : Math.min(x, y); // a, a+1 adjacent
+    const p0 = C[a], p1 = C[(a + 1) % 4], p2 = C[(a + 2) % 4], far = C[(a + 3) % 4], ctr = [T / 2, T / 2];
+    const k = [far[0] - ctr[0], far[1] - ctr[1]];
+    const c1 = add(lerp(p2, ctr, 0.2), k, 0.34), c2 = add(lerp(p0, ctr, 0.2), k, 0.34);
+    fill.moveTo(...p0); fill.lineTo(...p1); fill.lineTo(...p2); fill.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p0[0], p0[1]); fill.closePath();
+    wall.moveTo(...p2); wall.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p0[0], p0[1]);
+    return { fill, wall };
+  }
+  // 3 sides: missing m
+  const m = [0, 1, 2, 3].find(s => !S.has(s)), d = 0.3 * T;
+  fill.moveTo(...C[(m + 1) % 4]); fill.lineTo(...C[(m + 2) % 4]); fill.lineTo(...C[(m + 3) % 4]); fill.lineTo(...C[m]);
+  bulge(fill, C[m], C[(m + 1) % 4], NRM[m], d); fill.closePath();
+  wall.moveTo(...C[m]); bulge(wall, C[m], C[(m + 1) % 4], NRM[m], d);
+  return { fill, wall };
+}
+function lineShape(sides, end) { // road/river path through mid ports
+  const p = new Path2D(); let anchor;
+  if (sides.length === 2) {
+    const [a, b] = sides.map(s => MID[s]);
+    p.moveTo(...a);
+    if ((sides[0] + 2) % 4 === sides[1]) { const n = NRM[(sides[0] + 1) % 4]; const c1 = add(lerp(a, b, 0.35), n, 0.05 * T), c2 = add(lerp(a, b, 0.65), n, -0.05 * T); p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b[0], b[1]); anchor = lerp(a, b, 0.5); }
+    else { p.quadraticCurveTo(T / 2, T / 2, b[0], b[1]); anchor = [0.25 * a[0] + 0.25 * b[0] + 0.25 * T, 0.25 * a[1] + 0.25 * b[1] + 0.25 * T]; }
+  } else { const a = MID[sides[0]]; p.moveTo(...a); const c = lerp(a, end, 0.5); p.quadraticCurveTo(c[0] + NRM[sides[0]][1] * 0.03 * T, c[1] + NRM[sides[0]][0] * 0.03 * T, end[0], end[1]); anchor = lerp(a, end, 0.42); }
+  return { path: p, anchor };
+}
+const GEOM = {};
+function geom(id, r) {
+  const key = id + r; if (GEOM[key]) return GEOM[key];
+  const d = E.DEFS[id]; const nCity = d.f.filter(f => f.t === 'city').length;
+  const roadsTerm = d.f.filter(f => f.t === 'road' && f.p.length === 1).length;
+  const g = { cities: [], roads: [], rivers: [], anchors: {}, cl: d.cl, inn: null, cat: false, sh: 0, well: roadsTerm >= 3 && !d.cl };
+  d.f.forEach((f, i) => {
+    const ports = f.p.map(p => E.rotPort(p, r)); const sides = [...new Set(ports.map(p => Math.floor(p / 3)))].sort((a, b) => a - b);
+    if (f.t === 'city') {
+      const sh = cityShape(sides, nCity > 1); g.cities.push(Object.assign(sh, { i, sides, sh: f.sh, cat: f.cat }));
+      let an;
+      if (sides.length === 4) an = [0.5 * T, 0.7 * T];
+      else if (sides.length === 3) { const m = [0, 1, 2, 3].find(s => !sides.includes(s)); an = add([T / 2, T / 2], NRM[m], -0.08 * T); }
+      else if (sides.length === 2 && (sides[0] + 2) % 4 === sides[1]) an = [T / 2, T / 2];
+      else { const mids = sides.map(s => MID[s]); const av = [(mids.reduce((a, b) => a + b[0], 0)) / mids.length, mids.reduce((a, b) => a + b[1], 0) / mids.length]; an = lerp(av, [T / 2, T / 2], sides.length === 2 ? 0.22 : 0.42); }
+      g.anchors[i] = an; if (f.sh) g.sh++; if (f.cat) g.cat = true;
+    } else if (f.t === 'road' || f.t === 'river') {
+      let end = [T / 2, T / 2];
+      if (sides.length === 1 && d.cl) end = add([T / 2, T / 2], NRM[sides[0]], -0.16 * T);
+      const L = lineShape(sides, end); L.i = i; L.sides = sides; L.term = sides.length === 1;
+      (f.t === 'road' ? g.roads : g.rivers).push(L); g.anchors[i] = L.anchor;
+      if (f.inn) g.inn = L;
+    } else if (f.t === 'cloister') g.anchors[i] = [0.73 * T, 0.8 * T];
+    else if (f.t === 'field') {
+      const pts = ports.map(portPt); const av = [pts.reduce((a, b) => a + b[0], 0) / pts.length, pts.reduce((a, b) => a + b[1], 0) / pts.length];
+      g.anchors[i] = lerp(av, [T / 2, T / 2], pts.length >= 8 ? 0.15 : 0.32); g.fieldPts = g.fieldPts || {}; g.fieldPts[i] = av;
+    }
+  });
+  // nudge field anchors off roads/rivers/cities
+  for (const [i, a] of Object.entries(g.anchors)) {
+    if (d.f[i].t !== 'field') continue;
+    let p = a; for (let k = 0; k < 6 && blocked(g, p, 0.13 * T); k++) p = lerp(p, g.fieldPts[i], 0.3);
+    g.anchors[i] = p;
+  }
+  return (GEOM[key] = g);
+}
+function blocked(g, p, m) {
+  sx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const c of g.cities) { if (sx.isPointInPath(c.fill, p[0], p[1])) return true; if (c.wall) { sx.lineWidth = m * 2; if (sx.isPointInStroke(c.wall, p[0], p[1])) return true; } }
+  for (const L of g.roads.concat(g.rivers)) { sx.lineWidth = 0.15 * T + m * 2; if (sx.isPointInStroke(L.path, p[0], p[1])) return true; }
+  if ((g.cl || g.well || g.cat) && Math.hypot(p[0] - T / 2, p[1] - T / 2) < 0.24 * T) return true;
+  return false;
+}
+/* ---------- ground ---------- */
+function drawGround(ctx, id, r, wx, wy) {
+  const g = geom(id, r);
+  ctx.save();
+  ctx.fillStyle = pattern(ctx, 'meadow', wx, wy); ctx.fillRect(0, 0, T, T);
+  // soft light variation
+  const rg = ctx.createRadialGradient(T * 0.3, T * 0.25, 10, T * 0.5, T * 0.5, T * 0.8); rg.addColorStop(0, 'rgba(255,255,230,.10)'); rg.addColorStop(1, 'rgba(40,90,70,.08)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, T, T);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // rivers
+  for (const L of g.rivers) {
+    ctx.strokeStyle = 'rgba(60,110,80,.35)'; ctx.lineWidth = 0.34 * T; ctx.stroke(L.path);
+    ctx.strokeStyle = '#efe2b8'; ctx.lineWidth = 0.3 * T; ctx.stroke(L.path);
+    ctx.strokeStyle = '#7fcfc4'; ctx.lineWidth = 0.25 * T; ctx.stroke(L.path);
+    ctx.strokeStyle = pattern(ctx, 'water', wx, wy); ctx.lineWidth = 0.22 * T; ctx.stroke(L.path);
+    if (L.term) { const c = [T / 2, T / 2]; const rr = (E.DEFS[id].f.find(f => f.t === 'river').p[0] === 1 ? 0.3 : 0.2) * T; ctx.beginPath(); ctx.ellipse(c[0], c[1], rr + 0.03 * T, rr * 0.82 + 0.03 * T, 0, 0, 7); ctx.fillStyle = '#efe2b8'; ctx.fill(); ctx.beginPath(); ctx.ellipse(c[0], c[1], rr, rr * 0.82, 0, 0, 7); ctx.fillStyle = pattern(ctx, 'water', wx, wy); ctx.fill(); }
+    ctx.setLineDash([0.04 * T, 0.11 * T]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 0.012 * T; ctx.stroke(L.path); ctx.setLineDash([]);
+  }
+  // roads (under city so roads run into gates)
+  for (const L of g.roads) {
+    ctx.strokeStyle = 'rgba(90,70,20,.22)'; ctx.lineWidth = 0.2 * T; ctx.save(); ctx.translate(0, 0.012 * T); ctx.stroke(L.path); ctx.restore();
+    ctx.strokeStyle = '#c8902f'; ctx.lineWidth = 0.175 * T; ctx.stroke(L.path);
+    ctx.strokeStyle = pattern(ctx, 'brick', wx, wy); ctx.lineWidth = 0.145 * T; ctx.stroke(L.path);
+    ctx.strokeStyle = 'rgba(255,250,215,.28)'; ctx.lineWidth = 0.02 * T; ctx.setLineDash([0.08 * T, 0.12 * T]); ctx.stroke(L.path); ctx.setLineDash([]);
+    if (g.rivers.length && L.sides.length === 2 && g.rivers[0].sides.length === 2 && (L.sides[0] + 2) % 4 === L.sides[1] && (g.rivers[0].sides[0] + 2) % 4 === g.rivers[0].sides[1]) {
+      // bridge railings
+      const hor = L.sides.includes(1); ctx.fillStyle = '#efe8ff'; ctx.strokeStyle = '#8b72d6'; ctx.lineWidth = 2;
+      for (const sgn of [-1, 1]) { ctx.beginPath(); if (hor) ctx.roundRect(T * 0.34, T / 2 + sgn * 0.085 * T - 5, T * 0.32, 10, 5); else ctx.roundRect(T / 2 + sgn * 0.085 * T - 5, T * 0.34, 10, T * 0.32, 5); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  if (g.well) { ctx.beginPath(); ctx.arc(T / 2, T / 2, 0.13 * T, 0, 7); ctx.fillStyle = '#c8902f'; ctx.fill(); ctx.beginPath(); ctx.arc(T / 2, T / 2, 0.115 * T, 0, 7); ctx.fillStyle = pattern(ctx, 'brick', wx, wy); ctx.fill(); }
+  // cities
+  for (const c of g.cities) {
+    ctx.save(); ctx.shadowColor = 'rgba(70,40,120,.35)'; ctx.shadowBlur = 0.05 * T; ctx.fillStyle = '#e8defc'; ctx.fill(c.fill); ctx.restore();
+    ctx.fillStyle = pattern(ctx, 'cobble', wx, wy); ctx.fill(c.fill);
+    ctx.fillStyle = 'rgba(245,238,255,.25)'; ctx.fill(c.fill);
+    if (c.cat) { ctx.save(); ctx.clip(c.fill); const gg = ctx.createRadialGradient(T / 2, T / 2, 0, T / 2, T / 2, T * 0.6); gg.addColorStop(0, 'rgba(255,236,170,.45)'); gg.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, T, T); ctx.restore(); }
+    if (c.wall) {
+      ctx.save(); ctx.translate(0.008 * T, 0.02 * T); ctx.strokeStyle = 'rgba(60,30,110,.28)'; ctx.lineWidth = 0.085 * T; ctx.stroke(c.wall); ctx.restore();
+      ctx.strokeStyle = '#7d63c9'; ctx.lineWidth = 0.095 * T; ctx.stroke(c.wall);
+      ctx.strokeStyle = '#cdbff6'; ctx.lineWidth = 0.073 * T; ctx.stroke(c.wall);
+      ctx.strokeStyle = pattern(ctx, 'cobble', wx + 0.37, wy + 0.11); ctx.globalAlpha = 0.55; ctx.lineWidth = 0.055 * T; ctx.stroke(c.wall); ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#efe9ff'; ctx.lineWidth = 0.04 * T; ctx.setLineDash([0.001, 0.062 * T]); ctx.stroke(c.wall);
+      ctx.strokeStyle = '#7d63c9'; ctx.lineWidth = 0.012 * T; ctx.setLineDash([0.001, 0.062 * T]); ctx.lineDashOffset = 0.031 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+  }
+  // tile seam
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, T - 2, T - 2);
+  ctx.strokeStyle = 'rgba(30,60,50,.10)'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, T - 1, T - 1);
+  ctx.restore();
+}
+const groundCache = new Map();
+function ground(t) {
+  const key = t.x + ',' + t.y + '|' + t.id + t.r;
+  let c = groundCache.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = T; drawGround(c.getContext('2d'), t.id, t.r, t.x, t.y);
+  groundCache.set(key, c); return c;
+}
+/* ---------- sprites ---------- */
+const BUILD = ['tw-pink', 'house-a', 'tw-blue', 'house-b', 'tw-blue2', 'house-c', 'tw-blue3', 'gate'];
+const FLORA = [['tree-pink', .38], ['tree-teal', .38], ['tree-lilac', .38], ['tree-yellow', .36], ['bush-pink', .17], ['bush-blue', .16], ['flowers', .15], ['bells', .15], ['shroom-red', .16], ['shroom-pink', .15], ['shroom-orange', .14], ['rocks', .13]];
+const spriteCache = new Map();
+function sprites(t) {
+  const key = t.x + ',' + t.y + '|' + t.id + t.r; let L = spriteCache.get(key); if (L) return L;
+  const g = geom(t.id, t.r); const rnd = E.rng((t.x * 73856093) ^ (t.y * 19349663) ^ 0x5bd1e995); L = [];
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  sx.setTransform(1, 0, 0, 1, 0, 0);
+  // city buildings
+  for (const c of g.cities) {
+    const cnt = c.cat ? 2 : [0, 2, 3, 4, 5][c.sides.length] + (c.sides.length === 2 && (c.sides[0] + 2) % 4 === c.sides[1] ? -1 : 0);
+    const pts = [];
+    for (let k = 0; k < 60 && pts.length < cnt; k++) {
+      const p = [0.1 * T + rnd() * 0.8 * T, 0.16 * T + rnd() * 0.8 * T];
+      if (!sx.isPointInPath(c.fill, p[0], p[1])) continue;
+      if (c.wall) { sx.lineWidth = 0.24 * T; if (sx.isPointInStroke(c.wall, p[0], p[1] + 0.02 * T)) continue; }
+      if (c.cat && Math.hypot(p[0] - T / 2, p[1] - T * 0.6) < 0.3 * T) continue;
+      if (pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.22 * T)) continue;
+      const an = g.anchors[c.i]; if (Math.hypot(an[0] - p[0], an[1] - p[1]) < 0.1 * T) continue;
+      pts.push(p);
+    }
+    for (const p of pts) { const n = pick(BUILD); L.push({ n, x: p[0], y: p[1], h: (n.startsWith('tw') ? 0.46 : n === 'gate' ? 0.4 : 0.36) * T }); }
+    if (c.cat) L.push({ n: 'cathedral', x: T / 2, y: T * 0.62, h: 0.72 * T });
+    if (c.sh) { // shield banner at a free point
+      let p = null; for (let k = 0; k < 40 && !p; k++) { const q = [0.12 * T + rnd() * 0.76 * T, 0.12 * T + rnd() * 0.76 * T]; if (sx.isPointInPath(c.fill, q[0], q[1]) && !L.some(s => Math.hypot(s.x - q[0], s.y - q[1]) < 0.12 * T)) { sx.lineWidth = 0.14 * T; if (!c.wall || !sx.isPointInStroke(c.wall, q[0], q[1])) p = q; } }
+      if (p) L.push({ n: 'shield', x: p[0], y: p[1], h: 0.17 * T });
+    }
+  }
+  if (g.cl) L.push({ n: 'mushroom', x: T / 2, y: T * 0.66, h: 0.56 * T });
+  if (g.well) L.push({ n: 'well', x: T / 2, y: T * 0.6, h: 0.3 * T });
+  if (g.inn) { const a = g.inn.anchor; let best = null; for (const dd of [[0.17, 0.2], [-0.17, 0.2], [0.2, -0.05], [-0.2, -0.05], [0, 0.24]]) { const p = [a[0] + dd[0] * T, a[1] + dd[1] * T]; if (p[0] < 0.12 * T || p[0] > 0.88 * T || p[1] < 0.3 * T || p[1] > 0.98 * T) continue; if (!blocked(g, [p[0], p[1] - 0.04 * T], 0.02 * T)) { best = p; break; } } if (!best) best = [a[0] + 0.18 * T, a[1] + 0.2 * T]; L.push({ n: 'inn', x: best[0], y: best[1], h: 0.4 * T }); }
+  // flora
+  const occupied = L.map(s => [s.x, s.y]);
+  const want = 3 + Math.floor(rnd() * 3) - (g.cities.length ? 1 : 0);
+  let placed = 0, trees = 0;
+  for (let k = 0; k < 90 && placed < want; k++) {
+    const p = [0.08 * T + rnd() * 0.84 * T, 0.1 * T + rnd() * 0.86 * T];
+    if (blocked(g, p, 0.05 * T)) continue;
+    if (occupied.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.15 * T)) continue;
+    if (Object.values(g.anchors).some(a => Math.hypot(a[0] - p[0], a[1] - p[1]) < 0.11 * T)) continue;
+    let f = pick(FLORA); if (f[1] > 0.3) { if (trees >= 2) f = pick(FLORA.slice(4)); else trees++; }
+    L.push({ n: f[0], x: p[0], y: p[1], h: f[1] * T * (0.85 + rnd() * 0.3), flip: rnd() < 0.5 }); occupied.push(p); placed++;
+  }
+  spriteCache.set(key, L); return L;
+}
+function drawShield(ctx, x, y, h) {
+  const w = h * 0.8; ctx.save(); ctx.translate(x, y - h);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.5); ctx.quadraticCurveTo(w, h * 0.85, w / 2, h); ctx.quadraticCurveTo(0, h * 0.85, 0, h * 0.5); ctx.closePath();
+  ctx.translate(-w / 2, 0); ctx.restore(); ctx.save(); ctx.translate(x - w / 2, y - h);
+  const path = new Path2D(`M0 0H${w}V${h * 0.5}Q${w} ${h * 0.85} ${w / 2} ${h}Q0 ${h * 0.85} 0 ${h * 0.5}Z`);
+  ctx.fillStyle = 'rgba(70,40,120,.3)'; ctx.translate(2, 3); ctx.fill(path); ctx.translate(-2, -3);
+  ctx.fillStyle = '#f27aac'; ctx.fill(path); ctx.lineWidth = Math.max(2, h * 0.09); ctx.strokeStyle = '#f5c451'; ctx.stroke(path);
+  ctx.fillStyle = '#fff7d6'; ctx.beginPath(); const cx = w / 2, cy = h * 0.45, R = h * 0.22; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ctx.fill();
+  ctx.restore();
+}
+function drawSprite(ctx, s, x, y, scale, alpha) {
+  const h = s.h * scale;
+  if (s.n === 'shield') return drawShield(ctx, x, y, h);
+  const im = IMG[s.n]; if (!im) return;
+  const w = h * im.width / im.height;
+  ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
+  if (s.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, y - h, w, h); }
+  else ctx.drawImage(im, x - w / 2, y - h, w, h);
+  ctx.restore();
+}
+function drawShadow(ctx, s, x, y, scale) {
+  const h = s.h * scale, im = IMG[s.n]; const w = im ? h * im.width / im.height : h * 0.8;
+  ctx.beginPath(); ctx.ellipse(x + w * 0.06, y - h * 0.01, w * 0.42, Math.max(2, w * 0.13), 0, 0, 7); ctx.fill();
+}
+const MEEPLE = { blue: 'm-blue', red: 'm-red', green: 'm-green', yellow: 'm-yellow', purple: 'm-purple' };
+function meepleSprite(t, color, big) {
+  const g = geom(t.id, t.r); const a = g.anchors[t.m.f]; const field = E.DEFS[t.id].f[t.m.f].t === 'field';
+  return { n: MEEPLE[color], x: a[0], y: a[1] + 0.06 * T, h: (big ? 0.48 : 0.36) * T, meeple: true, lie: field };
+}
+const api = { T, load, IMG, geom, ground, drawGround, sprites, drawSprite, drawShadow, drawShield, meepleSprite, MEEPLE, groundCache, spriteCache };
+root.Render = api;
+})(this);
