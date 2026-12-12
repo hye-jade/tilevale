@@ -23,11 +23,11 @@ const THEMES = {
     c: { bank: '#d8c497', waterU: '#5b9fae', roadEdge: '#8a6a3e', roadHi: 'rgba(255,240,200,.18)', rail: '#d9c6a0', railS: '#6b4e2e', cityBase: '#bfa77e', cityTint: 'rgba(255,235,200,.10)', wallSh: 'rgba(60,35,10,.3)', wallO: '#5e4426', wallI: '#c8ad80', cren: '#e8d7b2', crenL: 'rgba(94,68,38,.55)', shield: ['#2f5fb0', '#f2d27a', '#fff6d6'], glow: 'rgba(255,220,150,.35)' },
   },
   korean: {
-    tex: { meadow: 0.55, cobble: 0.5, road: 0.5, water: 0.5 },
-    build: [.34, .3, .44, .36, .34, .3, .34, .22],
-    flora: [[.42, 1], [.42, 1], [.38, 1], [.36, 1], [.32, 1], [.16], [.15], [.15], [.18], [.13], [.2], [.14]],
-    lm: { cloister: .54, inn: .4, cathedral: .66, well: .3 },
-    c: { bank: '#e3d8bc', waterU: '#86c1ad', roadEdge: '#b19c74', roadHi: 'rgba(255,250,235,.2)', rail: '#e8e2d2', railS: '#5f584b', cityBase: '#d6c8a8', cityTint: 'rgba(255,250,240,.08)', wallSh: 'rgba(40,35,25,.3)', wallO: '#5f584b', wallI: '#d3c9b2', cren: '#4a4f58', crenL: 'rgba(40,45,52,.5)', shield: ['#b23a2e', '#e9c46a', '#fff6e0'], glow: 'rgba(255,230,170,.3)' },
+    tex: { meadow: 0.55, cobble: 0.42, road: 0.5, water: 0.5 },
+    build: [.44, .42, .4, .42, .34, .4, .38, .36],
+    flora: [[.46, 1], [.42, 1], [.38, 1], [.38, 1], [.3, 1], [.17], [.16], [.16], [.24], [.3], [.2], [.15]],
+    lm: { cloister: .54, inn: .4, cathedral: .68, well: .3 },
+    c: { bank: '#e3d8bc', waterU: '#86c1ad', roadEdge: '#b19c74', roadHi: 'rgba(255,250,235,.2)', rail: '#e8e2d2', railS: '#5f584b', cityBase: '#bdb7a8', cityTint: 'rgba(255,250,240,.04)', wallSh: 'rgba(30,25,20,.32)', wallO: '#2c2f35', wallI: '#b4553f', cren: '#2a2d33', crenL: 'rgba(240,225,200,.35)', crenSolid: 1, shield: ['#b5413a', '#e3b448', '#fff6e0'], glow: 'rgba(255,220,150,.32)' },
   },
 };
 let THEME = 'fantasy';
@@ -180,8 +180,9 @@ function drawGround(ctx, id, r, wx, wy) {
       ctx.strokeStyle = C.wallO; ctx.lineWidth = 0.095 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = C.wallI; ctx.lineWidth = 0.073 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = pattern(ctx, 'cobble', wx + 0.37, wy + 0.11); ctx.globalAlpha = 0.55; ctx.lineWidth = 0.055 * T; ctx.stroke(c.wall); ctx.globalAlpha = 1;
-      ctx.strokeStyle = C.cren; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.03 * T, 0.024 * T]); ctx.lineDashOffset = -0.012 * T; ctx.stroke(c.wall);
-      ctx.strokeStyle = C.crenL; ctx.lineWidth = 0.006 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      if (C.crenSolid) { ctx.strokeStyle = C.cren; ctx.lineWidth = 0.042 * T; ctx.stroke(c.wall); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 0.008 * T; ctx.stroke(c.wall); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.004 * T, 0.018 * T]); ctx.stroke(c.wall); ctx.setLineDash([]); }
+      else { ctx.strokeStyle = C.cren; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.03 * T, 0.024 * T]); ctx.lineDashOffset = -0.012 * T; ctx.stroke(c.wall);
+      ctx.strokeStyle = C.crenL; ctx.lineWidth = 0.006 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     }
   }
   ctx.lineCap = 'round';

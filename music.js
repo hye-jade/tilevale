@@ -14,7 +14,7 @@ const EXTRA = { taiko_drum: ['C2', 'Gb2', 'C3'], woodblock: ['C5'] };
 const THEME_INST = {
   fantasy: ['music_box', 'orchestral_harp', 'string_ensemble_1', 'flute', 'pizzicato_strings'],
   medieval: ['dulcimer', 'acoustic_guitar_nylon', 'recorder', 'cello', 'taiko_drum'],
-  korean: ['koto', 'shakuhachi', 'cello', 'taiko_drum', 'woodblock'],
+  korean: [],
 };
 const M = { ctx: null, out: null, rev: null, bus: null, theme: 'fantasy', buf: {}, loading: {}, base: 'assets/sound/', t: 0, bar: 0, timer: 0, on: false, gen: 0 };
 function notesOf(inst) { if (EXTRA[inst]) return EXTRA[inst]; const [a, b] = INST[inst]; const out = []; for (let o = a; o <= b; o++) for (const n of SAMPLED) out.push(n + o); return out; }
@@ -31,7 +31,11 @@ function setup(ctx, out) {
   const len = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * (i < 400 ? i / 400 : 1); }
   M.rev = ctx.createConvolver(); M.rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.42; M.rev.connect(rg); rg.connect(comp);
+  newChannel();
 }
+const TGAIN = { fantasy: 1, medieval: 1, korean: 0.27 };
+function newChannel(theme) { const c = M.ctx, dry = c.createGain(), wet = c.createGain(); dry.gain.value = wet.gain.value = TGAIN[theme || M.theme] || 1; dry.connect(M.bus); wet.connect(M.rev); M.cur = { dry, wet }; return M.cur; }
+function fadeOut(ch) { if (!ch) return; const t = M.ctx.currentTime; for (const g of [ch.dry, ch.wet]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.35); } setTimeout(() => { try { ch.dry.disconnect(); ch.wet.disconnect(); } catch (e) {} }, 1200); }
 // play one note: opts {vel, dur, pan, rev, attack, release, bend (semitones at end), push (start this many semis below), vib (depth in semis), vibDelay, rate}
 function play(inst, midi, t, o) {
   const b = M.buf[inst]; if (!b) return; o = o || {};
@@ -45,8 +49,8 @@ function play(inst, midi, t, o) {
   const g = c.createGain(), v = o.vel == null ? 0.5 : o.vel, a = o.attack || 0.005, rel = o.release == null ? 0.4 : o.release;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); if (o.sustain) { g.gain.setValueAtTime(v, t + dur); } g.gain.setTargetAtTime(0, t + dur, rel / 3);
   const p = c.createStereoPanner(); p.pan.value = o.pan || 0;
-  src.connect(g); g.connect(p); p.connect(M.bus);
-  if (o.rev !== 0) { const s = c.createGain(); s.gain.value = o.rev == null ? 0.5 : o.rev; p.connect(s); s.connect(M.rev); }
+  src.connect(g); g.connect(p); p.connect(M.cur.dry);
+  if (o.rev !== 0) { const s = c.createGain(); s.gain.value = o.rev == null ? 0.5 : o.rev; p.connect(s); s.connect(M.cur.wet); }
   src.start(t); src.stop(t + dur + rel + 1.5);
 }
 const N = s => nm(s);
@@ -99,52 +103,122 @@ const MED = {
     if (sec === 1 || sec === 3) { let e = 0; for (const [n, d] of B) { play('recorder', N(n) + (sec === 3 ? 0 : 0), t0 + e * b, { dur: d * b * 0.96, vel: sec === 3 ? 0.18 : 0.3, attack: 0.05, sustain: 1, release: 0.25, pan: -0.1, vib: 0.12, vibDelay: 0.4, rev: 0.5 }); e += d; } }
   },
 };
-/* 조선: 굿거리 장단 (12/8) · 계면조 on A · 가야금(koto) & 대금(shakuhachi) with 시김새
-   v = 농현 (vibrato that swells), b = 꺾는음 (bend down at end), u = 미는음 (push up into the note) */
-const KPHR = [
-  ['dg', [['E5', 6, 'v'], ['D5', 3, 'b'], ['A4', 3, '']]],
-  ['gy', [['A4', 1, ''], ['C5', 1, ''], ['D5', 1, ''], ['E5', 3, 'v'], ['D5', 2, 'u'], ['C5', 1, ''], ['A4', 3, 'v']]],
-  ['dg', [['A4', 2, 'u'], ['C5', 1, ''], ['D5', 3, 'v'], ['E5', 2, 'u'], ['G5', 1, ''], ['E5', 3, 'v']]],
-  ['dg', [['D5', 3, 'b'], ['C5', 3, ''], ['A4', 6, 'v']]],
-  ['gy', [['E5', 1, ''], ['E5', 1, ''], ['D5', 1, ''], ['C5', 3, 'v'], ['D5', 1, ''], ['C5', 1, ''], ['A4', 1, ''], ['G4', 3, 'v']]],
-  ['dg', [['A4', 6, 'v'], ['C5', 3, 'u'], ['A4', 3, 'b']]],
-  ['gy', [['A4', 2, ''], ['E5', 1, ''], ['D5', 2, 'v'], ['C5', 1, ''], ['A4', 3, 'u'], ['C5', 1, ''], ['A4', 2, 'v']]],
-  ['dg', [['E5', 3, 'u'], ['G5', 3, 'v'], ['E5', 3, 'b'], ['D5', 3, '']]],
-  ['dg', [['C5', 3, 'v'], ['A4', 3, ''], ['C5', 2, 'u'], ['D5', 1, ''], ['A4', 3, 'v']]],
+/* ================= 조선 =================
+   No Western samples: 가야금 & 거문고 are plucked-string models (Karplus–Strong), 해금 is a bowed model,
+   장구 is synthesized. The ensemble plays heterophony on one 계면조 line over 굿거리 장단 (12/8).
+   계면조 on A: 라(A) stable · 미(E) 떠는음 (wide shake) · 도(C) 꺾는음 (bends down to 시). */
+const KS = {};
+function ksBuffer(kind, midi) {
+  const key = kind + midi; if (KS[key]) return KS[key];
+  const c = M.ctx, sr = c.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+  const geo = kind === 'geo', T60 = geo ? 2.6 : 2.0 - Math.min(0.9, (midi - 57) * 0.03), dur = T60 + 0.4;
+  const len = Math.floor(sr * dur), out = new Float32Array(len);
+  const D = sr / f - 0.5, N = Math.floor(D), fr = D - N, C = (1 - fr) / (1 + fr);
+  const rho = Math.pow(10, -3 / (T60 * f)), buf = new Float32Array(N + 2);
+  // excitation: silk (soft, low-passed) for 가야금; hard 술대 strike for 거문고
+  let lp = 0; const a = geo ? 0.75 : 0.45; const pos = Math.max(2, Math.floor(N * (geo ? 0.12 : 0.22)));
+  const ex = new Float32Array(N + 2); for (let i = 0; i < N + 2; i++) { lp += a * ((Math.random() * 2 - 1) - lp); ex[i] = lp; }
+  for (let i = N + 1; i >= pos; i--) ex[i] -= ex[i - pos] * 0.7; // pluck position comb
+  for (let i = 0; i < N + 2; i++) buf[i] = ex[i];
+  let idx = 0, prev = 0, apx = 0, apy = 0;
+  for (let n = 0; n < len; n++) {
+    const y0 = buf[idx], y1 = buf[(idx + 1) % (N + 1)];
+    const avg = 0.5 * (y0 + y1) * rho;
+    const ap = C * avg + apx - C * apy; apx = avg; apy = ap; // fractional delay
+    out[n] = y0; buf[idx] = ap; idx = (idx + 1) % (N + 1);
+  }
+  if (geo) { for (let n = 0; n < Math.min(len, sr * 0.012); n++) out[n] += (Math.random() * 2 - 1) * 0.45 * (1 - n / (sr * 0.012)); // 술대 click
+    for (let n = 0; n < len; n++) out[n] = Math.tanh(out[n] * 1.8) / 1.2; }
+  // gentle body: one-pole lowpass for warmth
+  let z = 0; const k = geo ? 0.35 : 0.5; for (let n = 0; n < len; n++) { z += k * (out[n] - z); out[n] = z; }
+  let pk = 0; for (let n = 0; n < len; n++) pk = Math.max(pk, Math.abs(out[n])); const g = 0.9 / (pk || 1);
+  const ab = c.createBuffer(1, len, sr); const d = ab.getChannelData(0); for (let n = 0; n < len; n++) d[n] = out[n] * g * Math.min(1, n / 40);
+  return (KS[key] = ab);
+}
+function pluck(kind, midi, t, o) {
+  o = o || {}; const c = M.ctx, src = c.createBufferSource(); src.buffer = ksBuffer(kind, midi); const dur = o.dur || 1;
+  src.playbackRate.setValueAtTime(o.push ? Math.pow(2, -o.push / 12) : 1, t); if (o.push) src.playbackRate.exponentialRampToValueAtTime(1, t + 0.16);
+  if (o.bend) { src.playbackRate.setValueAtTime(1, t + dur * 0.45); src.playbackRate.exponentialRampToValueAtTime(Math.pow(2, o.bend / 12), t + dur * 0.85); }
+  if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vibHz || 5.5; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.12); lg.gain.linearRampToValueAtTime(Math.pow(2, o.vib / 12) - 1, t + Math.max(0.3, dur * 0.8)); l.connect(lg); lg.connect(src.playbackRate); l.start(t); l.stop(t + 4); }
+  const g = c.createGain(); g.gain.setValueAtTime(o.vel == null ? 0.5 : o.vel, t); if (o.damp) g.gain.setTargetAtTime(0, t + o.damp, 0.08);
+  const p = c.createStereoPanner(); p.pan.value = o.pan || 0; src.connect(g); g.connect(p); p.connect(M.cur.dry);
+  const w = c.createGain(); w.gain.value = o.rev == null ? 0.22 : o.rev; p.connect(w); w.connect(M.cur.wet); src.start(t); src.stop(t + 4);
+}
+let HWAVE = null;
+function haegeumLine(notes, t0, b, o) {
+  // one continuous bowed voice: legato, portamento between notes, deep vibrato on held notes
+  const c = M.ctx; o = o || {};
+  if (!HWAVE) { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let h = 1; h < n; h++) { const form = 1 + 1.8 * Math.exp(-Math.pow((h * 1 - 4) / 2.2, 2)); im[h] = form / h; } HWAVE = c.createPeriodicWave(re, im); }
+  const osc = c.createOscillator(); osc.setPeriodicWave(HWAVE);
+  const nasal = c.createBiquadFilter(); nasal.type = 'peaking'; nasal.frequency.value = 1350; nasal.Q.value = 2.2; nasal.gain.value = 9;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
+  const g = c.createGain(); const p = c.createStereoPanner(); p.pan.value = o.pan || 0.25;
+  osc.connect(nasal); nasal.connect(lp); lp.connect(g); g.connect(p); p.connect(M.cur.dry); const w = c.createGain(); w.gain.value = 0.28; p.connect(w); w.connect(M.cur.wet);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2; lfo.connect(lg); lg.connect(osc.frequency); lg.gain.setValueAtTime(0, t0);
+  // bow noise
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = 0.8; const ng = c.createGain(); ns.connect(bp); bp.connect(ng); ng.connect(p);
+  let t = t0, first = true; const V = o.vel || 0.11; g.gain.setValueAtTime(0, t0); ng.gain.setValueAtTime(0, t0);
+  for (const [n, len, orn] of notes) {
+    const f = 440 * Math.pow(2, (N(n) - 69) / 12), dur = len * b;
+    if (first) { osc.frequency.setValueAtTime(orn === 'u' ? f * 0.89 : f, t); if (orn === 'u') osc.frequency.exponentialRampToValueAtTime(f, t + 0.2); g.gain.linearRampToValueAtTime(V, t + 0.18); ng.gain.linearRampToValueAtTime(V * 0.08, t + 0.15); first = false; }
+    else { osc.frequency.setValueAtTime(osc.frequency.value || f, t); osc.frequency.exponentialRampToValueAtTime(f, t + (orn === 'u' ? 0.22 : 0.1)); g.gain.linearRampToValueAtTime(V * 0.82, t + 0.04); g.gain.linearRampToValueAtTime(V, t + 0.2); } // bow change
+    const depth = orn === 'v' ? f * 0.035 : f * 0.008;
+    lg.gain.setValueAtTime(lg.gain.value, t); lg.gain.linearRampToValueAtTime(depth * 0.2, t + Math.min(0.2, dur * 0.3)); lg.gain.linearRampToValueAtTime(depth, t + dur * 0.85);
+    if (orn === 'b') { osc.frequency.setValueAtTime(f, t + dur * 0.5); osc.frequency.exponentialRampToValueAtTime(f * 0.94, t + dur * 0.9); }
+    t += dur;
+  }
+  g.gain.setValueAtTime(V, t - 0.05); g.gain.linearRampToValueAtTime(0, t + 0.25); ng.gain.linearRampToValueAtTime(0, t + 0.2);
+  osc.start(t0); lfo.start(t0); ns.start(t0); osc.stop(t + 0.4); lfo.stop(t + 0.4); ns.stop(t + 0.4);
+}
+function janggu(k, t) {
+  const c = M.ctx, d = M.cur.dry;
+  const kung = v => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(74, t + 0.09); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38); o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.4);
+    const o2 = c.createOscillator(), g2 = c.createGain(); o2.frequency.value = 196; g2.gain.setValueAtTime(v * 0.25, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o2.connect(g2); g2.connect(d); o2.start(t); o2.stop(t + 0.15); };
+  const deok = (tt, v) => { const len = Math.floor(c.sampleRate * 0.09), b = c.createBuffer(1, len, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    const s = c.createBufferSource(); s.buffer = b; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500; const rs = c.createBiquadFilter(); rs.type = 'bandpass'; rs.frequency.value = 1050; rs.Q.value = 9;
+    const g = c.createGain(); g.gain.value = v; const g2 = c.createGain(); g2.gain.value = v * 1.1; s.connect(hp); hp.connect(g); s.connect(rs); rs.connect(g2); const p = c.createStereoPanner(); p.pan.value = 0.18; g.connect(p); g2.connect(p); p.connect(d); s.start(tt); };
+  if (k === 'dung') { kung(0.5); deok(t, 0.28); } else if (k === 'kung') kung(0.36); else if (k === 'gideok') { deok(t - 0.06, 0.09); deok(t, 0.24); } else if (k === 'roll') for (let q = 0; q < 4; q++) deok(t + q * 0.055, 0.06 + q * 0.025);
+}
+const KPHR = [ // 12 eighths each · v 떠는음 · b 꺾는음 · u 미는음
+  [['A4', 3, ''], ['C5', 2, 'b'], ['A4', 1, ''], ['E4', 6, 'v']],
+  [['E4', 2, ''], ['G4', 1, ''], ['A4', 3, 'v'], ['C5', 2, 'b'], ['A4', 1, ''], ['A4', 3, '']],
+  [['E5', 6, 'v'], ['D5', 3, 'u'], ['C5', 3, 'b']],
+  [['A4', 6, 'v'], ['G4', 3, ''], ['E4', 3, 'v']],
+  [['A4', 2, ''], ['C5', 1, ''], ['D5', 3, 'u'], ['E5', 3, 'v'], ['D5', 2, ''], ['C5', 1, 'b']],
+  [['A4', 3, 'v'], ['E4', 3, ''], ['G4', 3, 'u'], ['A4', 3, '']],
+  [['C5', 3, 'b'], ['A4', 3, ''], ['E4', 6, 'v']],
+  [['A4', 9, 'v'], ['E4', 3, '']],
 ];
 const KJANG = [[0, 'dung'], [2, 'gideok'], [3, 'kung'], [5, 'roll'], [6, 'kung'], [8, 'gideok'], [9, 'kung'], [11, 'roll']];
 const KOR = {
-  beat: 0.23, barBeats: 12,
+  beat: 0.25, barBeats: 12,
   render(bar, t0, b) {
-    // 장구
-    for (const [e, k] of KJANG) {
-      const t = t0 + e * b;
-      const kung = v => play('taiko_drum', N('C2') + 5, t, { dur: 0.5, vel: v, pan: -0.15, rev: 0.25 });
-      const deok = (tt, v) => play('woodblock', N('C5') - 7, tt, { dur: 0.12, vel: v, pan: 0.2, rev: 0.25 });
-      if (k === 'dung') { kung(0.32); deok(t, 0.24); } else if (k === 'kung') kung(0.22); else if (k === 'gideok') { deok(t - 0.07, 0.09); deok(t, 0.2); } else if (k === 'roll') for (let q = 0; q < 4; q++) deok(t + q * b / 4, 0.06 + q * 0.02);
-    }
-    // 저음 (아쟁 느낌의 첼로)
-    if (bar % 2 === 0) play('cello', N('A2'), t0, { dur: b * 24, vel: 0.17, attack: 0.9, sustain: 1, release: 1.4, vib: 0.2, vibDelay: 0.3, vibHz: 4.6, pan: -0.25, rev: 0.55 });
-    else play('cello', N('E3'), t0 + 6 * b, { dur: b * 6, vel: 0.11, attack: 0.5, sustain: 1, release: 1, vib: 0.25, vibDelay: 0.2, vibHz: 4.6, pan: -0.25, rev: 0.55 });
-    const [inst, notes] = KPHR[bar % KPHR.length];
+    for (const [e, k] of KJANG) janggu(k, t0 + e * b);
+    const ph = KPHR[bar % KPHR.length], round = Math.floor(bar / KPHR.length);
+    // 거문고: low punctuation with 술대 accent
+    const root = bar % 4 === 3 ? 'E2' : 'A2';
+    pluck('geo', N(root), t0, { vel: 0.55, dur: 2, pan: -0.3, vib: bar % 2 ? 0.25 : 0, rev: 0.18 });
+    if (bar % 2 === 1) pluck('geo', N(root) + 7, t0 + 6 * b, { vel: 0.32, dur: 1.2, pan: -0.3, push: 2, rev: 0.18 });
+    // 가야금: the melody, with 앞꾸밈음 (grace notes) and 농현
     let e = 0;
-    for (const [n, len, orn] of notes) {
-      const t = t0 + e * b, dur = len * b, o = { dur, pan: inst === 'dg' ? 0.2 : -0.1, rev: 0.55 };
-      if (orn === 'v') { o.vib = inst === 'dg' ? 0.55 : 0.8; o.vibDelay = inst === 'dg' ? 0.25 : 0.15; o.vibHz = inst === 'dg' ? 5 : 6; }
-      if (orn === 'b') o.bend = -2; if (orn === 'u') o.push = 2;
-      if (inst === 'dg') play('shakuhachi', N(n), t, Object.assign(o, { vel: 0.4, attack: 0.09, sustain: 1, release: 0.35 }));
-      else play('koto', N(n), t, Object.assign(o, { vel: 0.55, dur: Math.max(dur, 0.9), release: 0.6 }));
+    for (const [n, len, orn] of ph) {
+      const t = t0 + e * b, dur = len * b, o = { dur, vel: 0.62, pan: -0.08 };
+      if (orn === 'v') { o.vib = 0.9; o.vibHz = 6; } if (orn === 'b') o.bend = -1; if (orn === 'u') o.push = 2;
+      if (len >= 3 && (e + bar) % 2 === 0) pluck('gaya', N(n) + 2, t - 0.07, { vel: 0.22, dur: 0.12, damp: 0.08, pan: -0.08 });
+      pluck('gaya', N(n), t, o);
+      if (len >= 6 && round % 2 === 1) pluck('gaya', N(n) - 12, t + 3 * b, { vel: 0.3, dur: 1, pan: -0.2 });
       e += len;
     }
-    // 가야금 accompaniment under 대금 phrases
-    if (inst === 'dg') [[0, 'A3'], [3, 'E4'], [6, 'A3'], [8, 'C4'], [9, 'E4']].forEach(([q, n]) => play('koto', N(n), t0 + q * b, { dur: 1.2, vel: 0.22, pan: -0.35, rev: 0.5 }));
+    // 해금: follows the same line (heterophony) after the opening, legato with slides
+    if (bar >= 2 && bar % 8 !== 7) haegeumLine(ph.map(([n, l, o]) => [n, l, o]), t0 + b * 0.5, b, { pan: 0.28, vel: round % 2 ? 0.12 : 0.09 });
   },
 };
 const SONGS = { fantasy: FAN, medieval: MED, korean: KOR };
 function tick() {
   if (!M.on) return; const c = M.ctx, S = SONGS[M.theme];
   if (M.t < c.currentTime) M.t = c.currentTime + 0.1;
-  while (M.t < c.currentTime + 1.5) { const barLen = S.beat * S.barBeats; try { S.render(M.bar, M.t, S.beat); } catch (e) {} M.t += barLen; M.bar++; }
+  while (M.t < c.currentTime + 0.8) { const barLen = S.beat * S.barBeats; try { S.render(M.bar, M.t, S.beat); } catch (e) {} M.t += barLen; M.bar++; }
 }
 async function start(ctx, out, theme, base) {
   if (!M.ctx) setup(ctx, out); if (base) M.base = base;
@@ -155,12 +229,12 @@ async function setTheme(theme) {
   if (!SONGS[theme]) theme = 'fantasy'; const gen = ++M.gen;
   if (!M.ctx) { M.theme = theme; return; }
   await Promise.all(THEME_INST[theme].map(loadInst)); if (gen !== M.gen) return;
-  M.theme = theme; M.bar = 0; M.t = M.ctx.currentTime + 0.2;
+  fadeOut(M.cur); newChannel(theme); M.theme = theme; M.bar = 0; M.t = M.ctx.currentTime + 0.3;
 }
-function stop() { M.on = false; clearInterval(M.timer); M.timer = 0; }
+function stop() { M.on = false; clearInterval(M.timer); M.timer = 0; if (M.ctx) { fadeOut(M.cur); newChannel(); } }
 async function renderOffline(theme, seconds) {
   const sr = 44100, ctx = new OfflineAudioContext(2, sr * seconds, sr); const saved = Object.assign({}, M);
-  M.ctx = null; M.buf = {}; M.loading = {}; setup(ctx, ctx.destination); M.theme = theme;
+  M.ctx = null; M.buf = {}; M.loading = {}; for (const k in KS) delete KS[k]; M.theme = theme; setup(ctx, ctx.destination);
   await Promise.all(THEME_INST[theme].map(loadInst));
   const S = SONGS[theme], barLen = S.beat * S.barBeats; let t = 0.1, bar = 0; while (t < seconds - 1) { S.render(bar++, t, S.beat); t += barLen; }
   const out = await ctx.startRendering(); Object.assign(M, saved); return out;
