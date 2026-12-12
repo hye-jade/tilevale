@@ -13,13 +13,13 @@
 <link rel="icon" href="/assets/m-blue.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --ink:#3b2f55;--ink2:#6f6488;--lav:#8b72d6;--lav2:#cdbff6;--lav3:#efe9ff;--pink:#f27aac;--pink2:#ffd3e6;--gold:#f5c451;--mint:#bfeedd;--cream:#fffaf1;
-  --body:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;--disp:'Jua','Fredoka',var(--body);
+  --body:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;--disp:var(--body);
   --sh:0 2px 0 rgba(59,47,85,.08),0 10px 30px rgba(80,50,140,.14);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,11 +28,9 @@ body{font-family:var(--body);color:var(--ink);background:#a9e3cc;user-select:non
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
 .screen{position:fixed;inset:0;display:none}.screen.on{display:block}
-.disp{font-family:var(--disp);font-weight:400;letter-spacing:.2px}
-html[lang=en] .disp{font-family:'Fredoka',var(--body);font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-family:var(--disp);font-size:18px;
+.disp{font-family:var(--body);font-weight:800;letter-spacing:-.3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-family:var(--body);font-weight:700;font-size:16px;
   background:var(--lav);color:#fff;box-shadow:0 4px 0 #6a52b8,0 8px 18px rgba(106,82,184,.3);transition:transform .12s,box-shadow .12s,filter .12s}
-html[lang=en] .btn{font-family:'Fredoka';font-weight:600;font-size:17px}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6a52b8,0 4px 10px rgba(106,82,184,.3)}
 .btn.pink{background:var(--pink);box-shadow:0 4px 0 #cf5089,0 8px 18px rgba(207,80,137,.3)}
 .btn.soft{background:#fff;color:var(--ink);box-shadow:0 4px 0 #d9cff3,0 8px 18px rgba(106,82,184,.12)}
@@ -45,8 +43,7 @@ html[lang=en] .btn{font-family:'Fredoka';font-weight:600;font-size:17px}
 #home{background:url(/assets/hero.webp) center/cover no-repeat}
 #home::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(255,250,241,.15),rgba(60,40,110,.38))}
 .homewrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.title{font-family:var(--disp);font-size:clamp(54px,11vw,96px);color:#fff;line-height:1;text-shadow:0 4px 0 #8b72d6,0 8px 0 rgba(80,50,140,.35),0 0 40px rgba(255,220,250,.6);margin:0}
-html[lang=en] .title{font-family:'Fredoka';font-weight:700}
+.title{font-family:var(--body);font-weight:800;letter-spacing:-2px;font-size:clamp(54px,11vw,96px);color:#fff;line-height:1;text-shadow:0 4px 0 #8b72d6,0 8px 0 rgba(80,50,140,.35),0 0 40px rgba(255,220,250,.6);margin:0}
 .tag{color:#fff;font-size:15px;margin:10px 0 22px;text-shadow:0 1px 6px rgba(50,30,90,.6);text-align:center}
 .hcard{width:min(440px,100%);padding:22px 22px 18px}
 .lbl{font-size:13px;color:var(--ink2);margin:0 0 6px 4px;font-weight:600}
@@ -69,7 +66,7 @@ html[lang=en] .title{font-family:'Fredoka';font-weight:700}
 .lobwrap{position:relative;height:100%;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:28px 16px}
 .lcard{width:min(620px,100%);padding:24px}
 .code{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lav3);border-radius:20px;padding:14px 18px;margin-bottom:18px}
-.code b{font-family:'Fredoka';font-size:38px;letter-spacing:6px;color:var(--lav)}
+.code b{font-size:38px;letter-spacing:6px;color:var(--lav)}
 .code small{display:block;color:var(--ink2);font-size:12px}
 .plist{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 18px}
 .pl{background:#fff;border-radius:20px;padding:10px 6px 10px;text-align:center;position:relative;min-height:132px;border:2.5px solid transparent}
@@ -104,7 +101,7 @@ html[lang=en] .title{font-family:'Fredoka';font-weight:700}
 .pc .av{width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--c) 22%,#fff);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
 .pc .av img{height:42px;margin-bottom:-4px}
 .pc .nm{font-size:13px;font-weight:700;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
-.pc .sc{font-family:'Fredoka';font-weight:700;font-size:20px;line-height:1;color:var(--ink)}
+.pc .sc{font-weight:700;font-size:20px;line-height:1;color:var(--ink)}
 .pc .mp{display:flex;gap:2px;margin-top:3px}
 .pc .mp i{width:6px;height:9px;border-radius:3px 3px 2px 2px;background:var(--c)}
 .pc .mp i.u{opacity:.22}
@@ -147,13 +144,13 @@ textarea{width:100%;min-height:110px;border-radius:16px;border:2px solid var(--l
 .pod{text-align:center;flex:1;max-width:120px}
 .pod img{height:86px;filter:drop-shadow(0 4px 4px rgba(60,40,110,.2))}
 .pod .bar{border-radius:16px 16px 6px 6px;background:color-mix(in srgb,var(--c) 30%,#fff);padding:8px 4px;margin-top:4px}
-.pod .bar b{font-family:'Fredoka';font-size:26px;display:block}
+.pod .bar b{font-size:26px;display:block}
 .pod.w img{height:112px;animation:hop 1s ease-in-out infinite}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .bd{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
 .bd th,.bd td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--lav3)}
 .bd td:first-child,.bd th:first-child{text-align:left}
-.bd .tot{font-family:'Fredoka';font-weight:700;font-size:16px}
+.bd .tot{font-weight:700;font-size:16px}
 .ovbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (max-width:640px){
   .pc{padding:4px 9px 4px 4px;gap:6px;border-radius:15px}.pc .av{width:32px;height:32px;border-radius:11px}.pc .av img{height:34px}
@@ -185,7 +182,7 @@ textarea{width:100%;min-height:110px;border-radius:16px;border:2px solid var(--l
 .deck i{position:absolute;inset:0;border-radius:14px;border:3px solid #f6efff;background:radial-gradient(circle,rgba(255,240,200,.9) 0 9%,transparent 10%),radial-gradient(circle,rgba(255,255,255,.25) 0 26%,transparent 27%),repeating-linear-gradient(45deg,#a08ae8 0 7px,#8f77dc 7px 14px);box-shadow:0 3px 6px rgba(50,30,100,.25);transition:transform .25s}
 .deck i:nth-child(1){transform:translate(5px,5px)}.deck i:nth-child(2){transform:translate(2.5px,2.5px)}
 .deck i:nth-child(3)::after{content:'✦';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3c4;font-size:22px;text-shadow:0 0 8px rgba(255,220,150,.9)}
-.deck b{position:absolute;right:-8px;bottom:-8px;min-width:28px;height:24px;padding:0 7px;border-radius:12px;background:var(--ink);color:#fff;font:600 13px/24px Fredoka,sans-serif;text-align:center;z-index:2}
+.deck b{position:absolute;right:-8px;bottom:-8px;min-width:28px;height:24px;padding:0 7px;border-radius:12px;background:var(--ink);color:#fff;font:700 12px/24px var(--body);text-align:center;z-index:2}
 .deck.ready{cursor:pointer}.deck.ready i:nth-child(3){animation:deckbob 1.3s ease-in-out infinite;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 22px rgba(242,122,172,.85)}
 .deck.ready:hover i:nth-child(3){transform:translate(-2px,-6px) rotate(-3deg)}
 @keyframes deckbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -229,7 +226,7 @@ canvas.dragp{border-radius:12px}
     <div class="crits" id="crits"></div>
     <div class="row"><button class="btn" data-a="host" data-t="방 만들기|Create room"></button><button class="btn pink" data-a="solo" data-t="혼자 하기|Play with bots"></button></div>
     <div class="or" data-t="친구 방에 들어가기|Join a friend"></div>
-    <div class="row"><input class="in" id="codeIn" inputmode="numeric" maxlength="4" style="flex:1.3;text-align:center;letter-spacing:6px;font-family:Fredoka;font-weight:600" placeholder="0000"><button class="btn soft" data-a="join" data-t="입장|Join"></button></div>
+    <div class="row"><input class="in" id="codeIn" inputmode="numeric" maxlength="4" style="flex:1.3;text-align:center;letter-spacing:6px;font-weight:700" placeholder="0000"><button class="btn soft" data-a="join" data-t="입장|Join"></button></div>
   </div>
   <div class="homefoot">
     <button class="chip" data-a="rules" data-t="📖 규칙|📖 Rules"></button>
@@ -514,7 +511,7 @@ function draw(now){
   // pending tile (mine) or the current player's pending tile (others)
   const gh=BV.sel&&candCells?{x:BV.sel.x,y:BV.sel.y,r:BV.sel.rs[BV.sel.i],pm:BV.pm,mine:1}:(BV.ghost&&g.phase==='place'&&BV.ghost.pid===curPid()&&!myTurn()?BV.ghost:null);
   let fr=null;
-  if(gh&&g.cur&&gh.x!=null){const t={x:gh.x,y:gh.y,id:g.cur,r:gh.r};const [sx,sy]=w2s(t.x,t.y);const lift=gh.mine?5:3;
+  if(gh&&g.cur&&gh.x!=null){const t={x:gh.x,y:gh.y,id:g.cur,r:gh.r,n:g.seq};const [sx,sy]=w2s(t.x,t.y);const lift=gh.mine?5:3;
     const rs=BV.rotAnim&&gh.mine?Math.max(0,1-(now-BV.rotAnim)/260):0;
     ctx.save();ctx.globalAlpha=gh.mine?1:.7;ctx.shadowColor='rgba(40,40,90,.38)';ctx.shadowBlur=22;ctx.shadowOffsetY=10;ctx.translate(sx+z/2,sy+z/2-lift);if(rs)ctx.rotate(-rs*Math.PI/2*(1-ease(1-rs)));ctx.drawImage(Render.ground(t),-z/2,-z/2,z,z);ctx.restore();
     const pc=HEX[g.players[g.turn].color];ctx.save();ctx.globalAlpha=.75+.25*Math.sin(now/240);ctx.strokeStyle=pc;ctx.lineWidth=3.5;ctx.setLineDash([10,6]);ctx.lineDashOffset=-now/40;ctx.beginPath();ctx.roundRect(sx-3,sy-3-lift,z+6,z+6,9);ctx.stroke();ctx.restore();
@@ -538,7 +535,7 @@ function draw(now){
     ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?s*.4:s;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.fill();ctx.restore()}
   BV.parts=BV.parts.filter(p=>(now-p.t0)/1000<p.life);
   for(const a of BV.anims){if(a.type==='pop'){const p=(now-a.t0)/a.dur;if(p>1)continue;const [sx,sy]=w2s(a.x,a.y);const yy=sy-ease(Math.min(1,p*1.4))*z*.55;ctx.save();ctx.globalAlpha=p<.75?1:1-(p-.75)/.25;const sc=p<.15?back(p/.15):1;
-      ctx.translate(sx,yy);ctx.scale(sc,sc);ctx.font=`700 ${Math.round(Math.max(22,z*.3))}px Fredoka,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(a.text,0,0);ctx.fillStyle=a.c;ctx.fillText(a.text,0,0);ctx.restore()}
+      ctx.translate(sx,yy);ctx.scale(sc,sc);ctx.font=`800 ${Math.round(Math.max(22,z*.3))}px Pretendard Variable,Pretendard,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(a.text,0,0);ctx.fillStyle=a.c;ctx.fillText(a.text,0,0);ctx.restore()}
     if(a.type==='mret'){const p=(now-a.t0)/900;if(p>1)continue;const [sx,sy]=w2s(a.x,a.y);ctx.save();Render.drawSprite(ctx,a.s,sx,sy-ease(p)*z*.6,k*(1+p*.2),1-p);ctx.restore()}
     if(a.type==='ring'){const p=(now-a.t0)/a.dur;if(p>1)continue;for(const key of a.tiles){const t=g.board[key];if(!t)continue;const [sx,sy]=w2s(t.x,t.y);ctx.save();ctx.globalAlpha=(1-p)*.55;ctx.fillStyle=a.c;ctx.beginPath();ctx.roundRect(sx+2,sy+2,z-4,z-4,10);ctx.fill();ctx.restore()}}}
   BV.anims=BV.anims.filter(a=>now-a.t0<(a.dur||900)+50);
@@ -554,7 +551,7 @@ function canDraw(){const g=S&&S.game;return myTurn()&&g.phase==='place'&&!g.draw
 function canPlace(){const g=S&&S.game;return myTurn()&&g.phase==='place'&&g.drawn}
 function drawTile(){if(!canDraw())return;act({t:'dr'});sfx('sel')}
 function curR(){return BV.sel?BV.sel.rs[BV.sel.i]:BV.prefR}
-function paintTile(c,id,r){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!id)return;const t={x:0,y:0,id,r};const T=Render.T,k=c.width/T;x.drawImage(Render.ground(t),0,0,c.width,c.height);
+function paintTile(c,id,r){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!id)return;const t={x:0,y:0,id,r,n:S&&S.game?S.game.seq:0};const T=Render.T,k=c.width/T;x.drawImage(Render.ground(t),0,0,c.width,c.height);
   const L=Render.sprites(t).slice().sort((a,b)=>a.y-b.y);x.fillStyle='rgba(30,70,55,.22)';for(const s of L)Render.drawShadow(x,s,s.x*k,s.y*k,k);for(const s of L)Render.drawSprite(x,s,s.x*k,s.y*k,k)}
 function overBoard(e){const tr=$('#tray').getBoundingClientRect();return !(e.clientY>tr.top-4&&e.clientX>tr.left&&e.clientX<tr.right)}
 function cellAt(e){const r=cv.getBoundingClientRect();const [wx,wy]=s2w(e.clientX-r.left,e.clientY-r.top);return [Math.floor(wx),Math.floor(wy)]}

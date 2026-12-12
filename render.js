@@ -31,37 +31,29 @@ function bulge(path, from, to, nrm, depth) { // cubic from->to bowing along nrm
   const c1 = add(lerp(from, to, 0.18), nrm, depth * 1.32), c2 = add(lerp(from, to, 0.82), nrm, depth * 1.32);
   path.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], to[0], to[1]);
 }
+// City outline. Every city edge occupies exactly [INS, 1-INS] of the tile edge and its wall leaves the edge
+// at a right angle, so two city tiles always join seamlessly whatever their neighbours are.
+const INS = 0.15, NECK = 0.05;
+const NRU = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+const PU = (s, t) => s === 0 ? [t, 0] : s === 1 ? [1, t] : s === 2 ? [1 - t, 1] : [0, 1 - t];
 function cityShape(sides, multi) {
-  const fill = new Path2D(), wall = new Path2D(); const n = sides.length; const S = new Set(sides);
-  if (n === 4) { fill.rect(0, 0, T, T); return { fill, wall: null }; }
-  if (n === 1) {
-    const s = sides[0], d = (multi ? 0.25 : 0.33) * T, a = C[s], b = C[(s + 1) % 4];
-    fill.moveTo(...a); fill.lineTo(...b); bulge(fill, b, a, NRM[s], d); fill.closePath();
-    wall.moveTo(...b); bulge(wall, b, a, NRM[s], d); return { fill, wall };
-  }
-  if (n === 2) {
-    const [x, y] = sides;
-    if ((x + 2) % 4 === y) { // opposite: band
-      const a = x, d = 0.26 * T;
-      fill.moveTo(...C[a]); fill.lineTo(...C[(a + 1) % 4]); bulge(fill, C[(a + 1) % 4], C[(a + 2) % 4], NRM[(a + 1) % 4], d);
-      fill.lineTo(...C[(a + 3) % 4]); bulge(fill, C[(a + 3) % 4], C[a], NRM[(a + 3) % 4], d); fill.closePath();
-      wall.moveTo(...C[(a + 1) % 4]); bulge(wall, C[(a + 1) % 4], C[(a + 2) % 4], NRM[(a + 1) % 4], d);
-      wall.moveTo(...C[(a + 3) % 4]); bulge(wall, C[(a + 3) % 4], C[a], NRM[(a + 3) % 4], d);
-      return { fill, wall };
-    }
-    const a = (S.has(0) && S.has(3)) ? 3 : Math.min(x, y); // a, a+1 adjacent
-    const p0 = C[a], p1 = C[(a + 1) % 4], p2 = C[(a + 2) % 4], far = C[(a + 3) % 4], ctr = [T / 2, T / 2];
-    const k = [far[0] - ctr[0], far[1] - ctr[1]];
-    const c1 = add(lerp(p2, ctr, 0.2), k, 0.34), c2 = add(lerp(p0, ctr, 0.2), k, 0.34);
-    fill.moveTo(...p0); fill.lineTo(...p1); fill.lineTo(...p2); fill.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p0[0], p0[1]); fill.closePath();
-    wall.moveTo(...p2); wall.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p0[0], p0[1]);
-    return { fill, wall };
-  }
-  // 3 sides: missing m
-  const m = [0, 1, 2, 3].find(s => !S.has(s)), d = 0.3 * T;
-  fill.moveTo(...C[(m + 1) % 4]); fill.lineTo(...C[(m + 2) % 4]); fill.lineTo(...C[(m + 3) % 4]); fill.lineTo(...C[m]);
-  bulge(fill, C[m], C[(m + 1) % 4], NRM[m], d); fill.closePath();
-  wall.moveTo(...C[m]); bulge(wall, C[m], C[(m + 1) % 4], NRM[m], d);
+  const fill = new Path2D(), wall = new Path2D(); const S = [...sides].sort((a, b) => a - b);
+  const sc = p => [p[0] * T, p[1] * T]; const ad = (p, n, k) => [p[0] + n[0] * k, p[1] + n[1] * k];
+  const nC = S.length;
+  S.forEach((s, j) => {
+    const s2 = S[(j + 1) % nC]; const g = ((s2 - s + 4) % 4) || 4;
+    const A = PU(s, 1 - INS), B = PU(s2, INS), A1 = ad(A, NRU[s], NECK), B1 = ad(B, NRU[s2], NECK);
+    let c1, c2;
+    if (g === 1) { c1 = ad(A1, NRU[s], 0.07); c2 = ad(B1, NRU[s2], 0.07); }
+    else if (g === 2) { const mid = NRU[(s + 1) % 4], b = nC === 2 ? 0.17 : 0.3; c1 = ad(lerp(A1, B1, 0.3), mid, b); c2 = ad(lerp(A1, B1, 0.7), mid, b); }
+    else if (g === 3) { c1 = ad(A1, NRU[s], 0.42); c2 = ad(B1, NRU[s2], 0.42); }
+    else { const D = ((multi ? 0.27 : 0.35) - NECK) / 0.75; c1 = ad(A1, NRU[s], D); c2 = ad(B1, NRU[s], D); }
+    if (j === 0) fill.moveTo(...sc(PU(s, INS)));
+    fill.lineTo(...sc(A)); fill.lineTo(...sc(A1)); fill.bezierCurveTo(...sc(c1), ...sc(c2), ...sc(B1)); fill.lineTo(...sc(B));
+    if (s2 !== s || nC === 1) { /* edge of next side continues in next iteration */ }
+    wall.moveTo(...sc(A)); wall.lineTo(...sc(A1)); wall.bezierCurveTo(...sc(c1), ...sc(c2), ...sc(B1)); wall.lineTo(...sc(B));
+  });
+  fill.closePath();
   return { fill, wall };
 }
 function lineShape(sides, end) { // road/river path through mid ports
@@ -69,7 +61,7 @@ function lineShape(sides, end) { // road/river path through mid ports
   if (sides.length === 2) {
     const [a, b] = sides.map(s => MID[s]);
     p.moveTo(...a);
-    if ((sides[0] + 2) % 4 === sides[1]) { const n = NRM[(sides[0] + 1) % 4]; const c1 = add(lerp(a, b, 0.35), n, 0.05 * T), c2 = add(lerp(a, b, 0.65), n, -0.05 * T); p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b[0], b[1]); anchor = lerp(a, b, 0.5); }
+    if ((sides[0] + 2) % 4 === sides[1]) { const n = NRM[(sides[0] + 1) % 4]; const c1 = lerp(a, b, 0.35), c2 = lerp(a, b, 0.65); p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b[0], b[1]); anchor = lerp(a, b, 0.5); }
     else { p.quadraticCurveTo(T / 2, T / 2, b[0], b[1]); anchor = [0.25 * a[0] + 0.25 * b[0] + 0.25 * T, 0.25 * a[1] + 0.25 * b[1] + 0.25 * T]; }
   } else { const a = MID[sides[0]]; p.moveTo(...a); const c = lerp(a, end, 0.5); p.quadraticCurveTo(c[0] + NRM[sides[0]][1] * 0.03 * T, c[1] + NRM[sides[0]][0] * 0.03 * T, end[0], end[1]); anchor = lerp(a, end, 0.42); }
   return { path: p, anchor };
@@ -149,19 +141,21 @@ function drawGround(ctx, id, r, wx, wy) {
   if (g.well) { ctx.beginPath(); ctx.arc(T / 2, T / 2, 0.13 * T, 0, 7); ctx.fillStyle = '#c8902f'; ctx.fill(); ctx.beginPath(); ctx.arc(T / 2, T / 2, 0.115 * T, 0, 7); ctx.fillStyle = pattern(ctx, 'brick', wx, wy); ctx.fill(); }
   // cities
   for (const c of g.cities) {
-    ctx.save(); ctx.shadowColor = 'rgba(70,40,120,.35)'; ctx.shadowBlur = 0.05 * T; ctx.fillStyle = '#e8defc'; ctx.fill(c.fill); ctx.restore();
+    ctx.fillStyle = '#e8defc'; ctx.fill(c.fill);
     ctx.fillStyle = pattern(ctx, 'cobble', wx, wy); ctx.fill(c.fill);
     ctx.fillStyle = 'rgba(245,238,255,.25)'; ctx.fill(c.fill);
     if (c.cat) { ctx.save(); ctx.clip(c.fill); const gg = ctx.createRadialGradient(T / 2, T / 2, 0, T / 2, T / 2, T * 0.6); gg.addColorStop(0, 'rgba(255,236,170,.45)'); gg.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, T, T); ctx.restore(); }
     if (c.wall) {
-      ctx.save(); ctx.translate(0.008 * T, 0.02 * T); ctx.strokeStyle = 'rgba(60,30,110,.28)'; ctx.lineWidth = 0.085 * T; ctx.stroke(c.wall); ctx.restore();
+      ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, T, T); ctx.clip(); ctx.translate(0, 0.016 * T); ctx.strokeStyle = 'rgba(60,30,110,.28)'; ctx.lineWidth = 0.085 * T; ctx.stroke(c.wall); ctx.restore();
       ctx.strokeStyle = '#7d63c9'; ctx.lineWidth = 0.095 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = '#cdbff6'; ctx.lineWidth = 0.073 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = pattern(ctx, 'cobble', wx + 0.37, wy + 0.11); ctx.globalAlpha = 0.55; ctx.lineWidth = 0.055 * T; ctx.stroke(c.wall); ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#efe9ff'; ctx.lineWidth = 0.04 * T; ctx.setLineDash([0.001, 0.062 * T]); ctx.stroke(c.wall);
-      ctx.strokeStyle = '#7d63c9'; ctx.lineWidth = 0.012 * T; ctx.setLineDash([0.001, 0.062 * T]); ctx.lineDashOffset = 0.031 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.strokeStyle = '#f4f0ff'; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.03 * T, 0.024 * T]); ctx.lineDashOffset = -0.012 * T; ctx.stroke(c.wall);
+      ctx.strokeStyle = 'rgba(125,99,201,.55)'; ctx.lineWidth = 0.006 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0;
     }
   }
+  ctx.lineCap = 'round';
   // tile seam
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, T - 2, T - 2);
   ctx.strokeStyle = 'rgba(30,60,50,.10)'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, T - 1, T - 1);
@@ -178,9 +172,19 @@ function ground(t) {
 const BUILD = ['tw-pink', 'house-a', 'tw-blue', 'house-b', 'tw-blue2', 'house-c', 'tw-blue3', 'gate'];
 const FLORA = [['tree-pink', .38], ['tree-teal', .38], ['tree-lilac', .38], ['tree-yellow', .36], ['bush-pink', .17], ['bush-blue', .16], ['flowers', .15], ['bells', .15], ['shroom-red', .16], ['shroom-pink', .15], ['shroom-orange', .14], ['rocks', .13]];
 const spriteCache = new Map();
+// Decorations belong to the physical tile: generated once in the unrotated frame (seeded by tile id + its
+// draw number n), then rotated with the tile — so turning or moving a tile never reshuffles its trees.
 function sprites(t) {
-  const key = t.x + ',' + t.y + '|' + t.id + t.r; let L = spriteCache.get(key); if (L) return L;
-  const g = geom(t.id, t.r); const rnd = E.rng((t.x * 73856093) ^ (t.y * 19349663) ^ 0x5bd1e995); L = [];
+  const n = t.n == null ? 0 : t.n, r = t.r || 0;
+  const key = t.id + '|' + n + '|' + r; let L = spriteCache.get(key); if (L) return L;
+  const base = baseSprites(t.id, n);
+  const rot = (x, y) => { for (let i = 0; i < r; i++) [x, y] = [T - y, x]; return [x, y]; };
+  L = base.map(s0 => { const [x, y] = rot(s0.x, s0.y - s0.h * 0.12); return Object.assign({}, s0, { x, y: y + s0.h * 0.12 }); });
+  spriteCache.set(key, L); return L;
+}
+function baseSprites(id, n) {
+  const t = { id, r: 0 };
+  const g = geom(t.id, 0); let h0 = 0; for (const ch of id) h0 = (h0 * 31 + ch.charCodeAt(0)) | 0; const rnd = E.rng((h0 ^ (n * 2654435761)) >>> 0 || 7); let L = [];
   const pick = a => a[Math.floor(rnd() * a.length)];
   sx.setTransform(1, 0, 0, 1, 0, 0);
   // city buildings
@@ -218,7 +222,7 @@ function sprites(t) {
     let f = pick(FLORA); if (f[1] > 0.3) { if (trees >= 2) f = pick(FLORA.slice(4)); else trees++; }
     L.push({ n: f[0], x: p[0], y: p[1], h: f[1] * T * (0.85 + rnd() * 0.3), flip: rnd() < 0.5 }); occupied.push(p); placed++;
   }
-  spriteCache.set(key, L); return L;
+  return L;
 }
 function drawShield(ctx, x, y, h) {
   const w = h * 0.8; ctx.save(); ctx.translate(x, y - h);
