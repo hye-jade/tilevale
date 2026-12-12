@@ -186,7 +186,7 @@ function placements(g, id) {
 function draw(g) {
   while (g.deck.length) {
     const id = g.deck.shift();
-    if (placements(g, id).length) { g.cur = id; g.phase = 'place'; return id; }
+    if (placements(g, id).length) { g.cur = id; g.phase = 'place'; g.drawn = false; return id; }
     g.log.push({ k: 'discard', id });
   }
   g.cur = null; return null;
@@ -253,6 +253,20 @@ function owners(G) {
 }
 
 /* ---------- actions ---------- */
+function spotsFor(g, x, y, id, r) {
+  // meeple spots on a hypothetical (not yet placed) tile
+  const k = x + ',' + y; const { groups, find } = analyze(g, { x, y, id, r, m: null });
+  return DEFS[id].f.map((f, i) => ({ f, i })).filter(({ f, i }) => f.t !== 'river' && !groups[find(k + '#' + i)].m.length).map(({ i, f }) => ({ i, t: f.t }));
+}
+function drawTile(g) { if (g.phase !== 'place' || g.drawn) return false; g.drawn = true; return true; }
+function turn(g, x, y, r, fi, big) {
+  // place + optional meeple in one action
+  if (g.phase !== 'place') return false;
+  const P = cur(g);
+  if (fi != null) { if (big ? !P.big : !P.meeples) return false; if (!spotsFor(g, x, y, g.cur, r).some(s => s.i === fi)) return false; }
+  if (!place(g, x, y, r)) return false;
+  return meeple(g, fi, big);
+}
 function meepleSpots(g, k) {
   // features on tile k where a meeple can go
   const t = g.board[k]; if (!t) return [];
@@ -355,6 +369,6 @@ function botMove(g, level) {
   return best;
 }
 
-const api = { DEFS, BASE, RIVER, INNS, newGame, fits, placements, place, meeple, meepleSpots, analyze, value, owners, finalScore, botMove, draw, rotPort, sideOf, oppPort, tSide, COLORS, rng };
+const api = { spotsFor, drawTile, turn, DEFS, BASE, RIVER, INNS, newGame, fits, placements, place, meeple, meepleSpots, analyze, value, owners, finalScore, botMove, draw, rotPort, sideOf, oppPort, tSide, COLORS, rng };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);
