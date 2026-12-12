@@ -27,7 +27,7 @@ const THEMES = {
     build: [.44, .42, .4, .42, .34, .4, .38, .36],
     flora: [[.46, 1], [.42, 1], [.38, 1], [.38, 1], [.3, 1], [.17], [.16], [.16], [.24], [.3], [.2], [.15]],
     lm: { cloister: .54, inn: .4, cathedral: .68, well: .3 },
-    c: { bank: '#e3d8bc', waterU: '#86c1ad', roadEdge: '#b19c74', roadHi: 'rgba(255,250,235,.2)', rail: '#e8e2d2', railS: '#5f584b', cityBase: '#bdb7a8', cityTint: 'rgba(255,250,240,.04)', wallSh: 'rgba(30,25,20,.32)', wallO: '#2c2f35', wallI: '#b4553f', cren: '#2a2d33', crenL: 'rgba(240,225,200,.35)', crenSolid: 1, shield: ['#b5413a', '#e3b448', '#fff6e0'], glow: 'rgba(255,220,150,.32)' },
+    c: { bank: '#e3d8bc', waterU: '#86c1ad', roadEdge: '#b19c74', roadHi: 'rgba(255,250,235,.2)', rail: '#e8e2d2', railS: '#5f584b', cityBase: '#bdb7a8', cityTint: 'rgba(255,250,240,.04)', wallSh: 'rgba(30,25,20,.32)', wallO: '#23262b', wallI: '#6a7079', cren: '#3b4048', crenL: 'rgba(255,255,255,.22)', crenSolid: 1, shield: ['#b5413a', '#e3b448', '#fff6e0'], glow: 'rgba(255,220,150,.32)' },
   },
 };
 let THEME = 'fantasy';
@@ -180,7 +180,7 @@ function drawGround(ctx, id, r, wx, wy) {
       ctx.strokeStyle = C.wallO; ctx.lineWidth = 0.095 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = C.wallI; ctx.lineWidth = 0.073 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = pattern(ctx, 'cobble', wx + 0.37, wy + 0.11); ctx.globalAlpha = 0.55; ctx.lineWidth = 0.055 * T; ctx.stroke(c.wall); ctx.globalAlpha = 1;
-      if (C.crenSolid) { ctx.strokeStyle = C.cren; ctx.lineWidth = 0.042 * T; ctx.stroke(c.wall); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 0.008 * T; ctx.stroke(c.wall); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.004 * T, 0.018 * T]); ctx.stroke(c.wall); ctx.setLineDash([]); }
+      if (C.crenSolid) { ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 0.062 * T; ctx.setLineDash([0.005 * T, 0.016 * T]); ctx.stroke(c.wall); ctx.setLineDash([]); ctx.strokeStyle = C.cren; ctx.lineWidth = 0.026 * T; ctx.stroke(c.wall); ctx.strokeStyle = C.crenL; ctx.lineWidth = 0.007 * T; ctx.stroke(c.wall); }
       else { ctx.strokeStyle = C.cren; ctx.lineWidth = 0.05 * T; ctx.setLineDash([0.03 * T, 0.024 * T]); ctx.lineDashOffset = -0.012 * T; ctx.stroke(c.wall);
       ctx.strokeStyle = C.crenL; ctx.lineWidth = 0.006 * T; ctx.stroke(c.wall); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     }
@@ -218,21 +218,23 @@ function baseSprites(id, n) {
   sx.setTransform(1, 0, 0, 1, 0, 0);
   // city buildings
   for (const c of g.cities) {
-    const cnt = c.cat ? 2 : [0, 2, 3, 4, 5][c.sides.length] + (c.sides.length === 2 && (c.sides[0] + 2) % 4 === c.sides[1] ? -1 : 0);
-    const pts = [];
-    for (let k = 0; k < 60 && pts.length < cnt; k++) {
-      const p = [0.1 * T + rnd() * 0.8 * T, 0.16 * T + rnd() * 0.8 * T];
-      if (!sx.isPointInPath(c.fill, p[0], p[1])) continue;
-      if (c.wall) { sx.lineWidth = 0.24 * T; if (sx.isPointInStroke(c.wall, p[0], p[1] + 0.02 * T)) continue; }
-      if (c.cat && Math.hypot(p[0] - T / 2, p[1] - T * 0.6) < 0.3 * T) continue;
-      if (pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.22 * T)) continue;
-      const an = g.anchors[c.i]; if (Math.hypot(an[0] - p[0], an[1] - p[1]) < 0.1 * T) continue;
-      pts.push(p);
+    // dense packing like a real walled town: staggered grid, jittered, everything that fits inside the walls
+    const pts = [], gx = 0.145 * T, gy = 0.115 * T, an = g.anchors[c.i];
+    for (let row = 0, y = 0.12 * T; y < 1.0 * T; y += gy, row++) {
+      for (let x = (row % 2 ? 0.06 : 0.13) * T; x < 0.97 * T; x += gx) {
+        const p = [x + (rnd() - 0.5) * 0.05 * T, y + (rnd() - 0.5) * 0.04 * T];
+        if (p[1] > 0.99 * T || !sx.isPointInPath(c.fill, p[0], p[1] - 0.02 * T)) continue;
+        if (c.wall) { sx.lineWidth = 0.15 * T; if (sx.isPointInStroke(c.wall, p[0], p[1])) continue; }
+        if (c.cat && Math.hypot(p[0] - T / 2, (p[1] - T * 0.58) * 1.3) < 0.26 * T) continue;
+        if (Math.hypot(an[0] - p[0], an[1] - p[1]) < 0.085 * T) continue;
+        if (rnd() < 0.08) continue;
+        pts.push(p);
+      }
     }
-    for (const p of pts) { const bi = Math.floor(rnd() * 8); L.push({ n: 'b' + bi, x: p[0], y: p[1], h: TH().build[bi] * T }); }
+    for (const p of pts) { const bi = Math.floor(rnd() * 8); L.push({ n: 'b' + bi, x: p[0], y: p[1], h: TH().build[bi] * T * (0.66 + rnd() * 0.14), flip: rnd() < 0.35 }); }
     if (c.cat) L.push({ n: 'cathedral', x: T / 2, y: T * 0.62, h: TH().lm.cathedral * T });
     if (c.sh) { // shield banner at a free point
-      let p = null; for (let k = 0; k < 40 && !p; k++) { const q = [0.12 * T + rnd() * 0.76 * T, 0.12 * T + rnd() * 0.76 * T]; if (sx.isPointInPath(c.fill, q[0], q[1]) && !L.some(s => Math.hypot(s.x - q[0], s.y - q[1]) < 0.12 * T)) { sx.lineWidth = 0.14 * T; if (!c.wall || !sx.isPointInStroke(c.wall, q[0], q[1])) p = q; } }
+      let p = null; for (let k = 0; k < 40 && !p; k++) { const q = [0.12 * T + rnd() * 0.76 * T, 0.12 * T + rnd() * 0.76 * T]; if (sx.isPointInPath(c.fill, q[0], q[1]) && !L.some(s => s.n === 'shield' && Math.hypot(s.x - q[0], s.y - q[1]) < 0.12 * T)) { sx.lineWidth = 0.14 * T; if (!c.wall || !sx.isPointInStroke(c.wall, q[0], q[1])) p = q; } }
       if (p) L.push({ n: 'shield', x: p[0], y: p[1], h: 0.17 * T });
     }
   }

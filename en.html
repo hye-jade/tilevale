@@ -310,10 +310,40 @@ html[lang=ko] .rules h4{text-transform:none;letter-spacing:.02em}
 .code small{font-size:11px;letter-spacing:.08em;text-transform:uppercase}html[lang=ko] .code small{text-transform:none;letter-spacing:.02em}
 .code b{letter-spacing:.18em;font-size:40px}
 .btn .ico{width:16px;height:16px}
+
+/* ======== language toggle + refined edges ======== */
+.langfix{position:fixed;top:16px;right:16px;z-index:15}
+body.ingame .langfix{display:none}
+#langMenu{gap:8px}
+/* hairline gradient edge on every panel */
+:is(.card,.pc,.ib,.tp,.chip,.rb,.rx button,.vcbar){position:relative}.langfix{position:fixed!important}
+:is(.card,.tray,.pc,.ib,.hint,.tp,.chip,.rb,.frot,.rx button,.vcbar)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 38%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp,.chip{border:0!important;
+  box-shadow:0 1px 1px rgba(20,10,40,.04),0 8px 22px -10px rgba(30,20,60,.28),0 24px 48px -28px rgba(30,20,60,.32),inset 0 0 0 1px rgba(255,255,255,.14)!important}
+.card{border:0!important;box-shadow:0 1px 2px rgba(20,10,40,.05),0 18px 40px -16px rgba(30,20,60,.32),0 50px 90px -40px rgba(30,20,60,.35)!important;border-radius:22px}
+.tray{border-radius:24px}.pc{border-radius:16px}.ib,.rb,.rx button{border-radius:13px}
+.tray.mine{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pink) 55%,transparent),0 18px 40px -14px color-mix(in srgb,var(--pink) 55%,transparent)!important}
+.pc.turn{box-shadow:0 0 0 1.5px var(--c),0 12px 28px -10px color-mix(in srgb,var(--c) 75%,transparent)!important}
+.crit,.pl,.opt{border:0!important;box-shadow:inset 0 0 0 1px rgba(30,20,50,.07),0 1px 2px rgba(20,10,40,.04)}
+.crit.on,.pl.me{box-shadow:inset 0 0 0 1.5px var(--c),0 6px 16px -8px color-mix(in srgb,var(--c) 70%,transparent)}
+.pl.empty{box-shadow:none;border:1.5px dashed rgba(30,20,50,.16)!important}
+.in{border:0!important;box-shadow:inset 0 0 0 1px rgba(30,20,50,.12),inset 0 1px 2px rgba(20,10,40,.05)}.in:focus{box-shadow:inset 0 0 0 1.5px var(--lav),0 0 0 4px color-mix(in srgb,var(--lav) 16%,transparent)}
+.code{box-shadow:inset 0 0 0 1px rgba(30,20,50,.06)}
+/* medieval: warm hairline, no heavy double frame */
+body[data-theme=medieval] :is(.card,.tray,.pc,.ib,.hint,.tp,.chip,.rb,.frot,.rx button,.vcbar)::after{background:linear-gradient(165deg,rgba(255,244,214,.95),rgba(176,141,87,.55) 40%,rgba(120,90,50,.55) 70%,rgba(214,186,130,.8))}
+body[data-theme=medieval] .card{background:linear-gradient(170deg,rgba(252,245,228,.96),rgba(238,222,188,.94)),var(--grain)!important}
+body[data-theme=medieval] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp,.chip){box-shadow:0 1px 1px rgba(40,25,5,.06),0 10px 24px -12px rgba(60,35,10,.45),inset 0 0 0 1px rgba(255,248,230,.35)!important}
+/* 조선: ink hairline, crisp */
+body[data-theme=korean] :is(.card,.tray,.pc,.ib,.hint,.tp,.chip,.rb,.frot,.rx button,.vcbar)::after{background:linear-gradient(170deg,rgba(43,40,36,.55),rgba(43,40,36,.28) 50%,rgba(43,40,36,.5))}
+body[data-theme=korean] .card{border-radius:12px}body[data-theme=korean] .tray{border-radius:12px}body[data-theme=korean] :is(.pc,.ib,.rb,.rx button){border-radius:9px}
+body[data-theme=korean] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp,.chip){box-shadow:0 1px 1px rgba(20,15,10,.05),0 10px 24px -12px rgba(30,25,20,.4)!important}
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
+<button class="chip langfix" data-a="lang" id="langBtn"></button>
 
 <section class="screen on" id="home"><div class="homewrap">
   <h1 class="title" data-t="동화길|Fableway"></h1>
@@ -329,7 +359,6 @@ html[lang=ko] .rules h4{text-transform:none;letter-spacing:.02em}
   <div class="homefoot">
     <button class="chip" data-a="rules"><i data-ic="book" data-sz="15"></i><span data-t="규칙|Rules"></span></button>
     <span class="tpick" data-tp></span>
-    <button class="chip" data-a="lang" id="langBtn"></button>
     <button class="chip" data-a="bug"><i data-ic="tool" data-sz="15"></i><span data-t="버그 제보|Report a bug"></span></button>
   </div>
 </div></section>
@@ -355,7 +384,7 @@ html[lang=ko] .rules h4{text-transform:none;letter-spacing:.02em}
 
 <div class="ov" id="rules"><div class="card ovc rules" id="rulesBody"></div></div>
 <div class="ov" id="bug"><div class="card ovc"><h2 class="disp" data-t="버그 제보|Report a bug"></h2><p style="font-size:14px;color:var(--ink2)" data-t="이상한 점을 적어주세요. 게임 상황(기기·턴)은 자동으로 같이 보내져요.|Tell us what went wrong. Game context (device, turn) is attached automatically."></p><textarea id="bugTxt" maxlength="1500"></textarea><div class="ovbtns" style="margin-top:12px"><button class="btn soft sm" data-a="close" data-t="닫기|Close"></button><button class="btn sm" data-a="bugSend" data-t="보내기|Send"></button></div></div></div>
-<div class="ov" id="menu"><div class="card ovc" style="width:min(360px,100%);text-align:center"><h2 class="disp" data-t="메뉴|Menu"></h2><div class="tpick big" data-tp style="margin:0 auto 14px"></div><div class="ovbtns" style="flex-direction:column"><button class="btn soft" data-a="rules" data-t="규칙 보기|Rules"></button><button class="btn soft" data-a="copy" data-t="초대 링크 복사|Copy invite link"></button><button class="btn soft" data-a="bug" data-t="버그 제보|Report a bug"></button><button class="btn pink" data-a="leave" data-t="나가기|Leave game"></button><button class="btn" data-a="close" data-t="계속하기|Resume"></button></div></div></div>
+<div class="ov" id="menu"><div class="card ovc" style="width:min(360px,100%);text-align:center"><h2 class="disp" data-t="메뉴|Menu"></h2><div class="tpick big" data-tp style="margin:0 auto 14px"></div><div class="ovbtns" style="flex-direction:column"><button class="btn soft" data-a="lang" id="langMenu"></button><button class="btn soft" data-a="rules" data-t="규칙 보기|Rules"></button><button class="btn soft" data-a="copy" data-t="초대 링크 복사|Copy invite link"></button><button class="btn soft" data-a="bug" data-t="버그 제보|Report a bug"></button><button class="btn pink" data-a="leave" data-t="나가기|Leave game"></button><button class="btn" data-a="close" data-t="계속하기|Resume"></button></div></div></div>
 <div class="ov" id="final"><div class="card ovc" id="finalBody"></div></div>
 
 <script src="/engine.js"></script>
@@ -375,7 +404,7 @@ const t$=(k,e)=>LANG==='en'?e:k;
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t$('동화길','Fableway');
   document.querySelectorAll('[data-t]').forEach(el=>{const [k,e]=el.dataset.t.split('|');el.textContent=LANG==='en'?e:k});
-  $('#langBtn').innerHTML=ic('globe',15)+`<span>${LANG==='en'?'한국어':'English'}</span>`;
+  $('#langBtn').innerHTML=ic('globe',15)+`<span>${LANG==='en'?'한국어':'English'}</span>`;$('#langMenu').innerHTML=ic('globe',16)+`<span>${LANG==='en'?'한국어로 보기':'View in English'}</span>`;
   $('#bugTxt').placeholder=t$('예) 타일이 안 놓여요 / 점수가 이상해요','e.g. I can\'t place a tile / the score looks wrong');
   if(!$('#nameIn').value||nameAuto)$('#nameIn').value=randName();
   renderCrits();renderRules();renderTPick();paintIcons();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();renderTray()}}
@@ -383,7 +412,7 @@ function applyLang(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;function toast(m,ms){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2400)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='game')requestAnimationFrame(()=>{resize();fitView(true);BV.z=Math.max(BV.z,110)})}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('ingame',id==='game');if(id==='game')requestAnimationFrame(()=>{resize();fitView(true);BV.z=Math.max(BV.z,110)})}
 
 /* ================= critters ================= */
 const CRIT=[{k:'blue',ko:'토끼',en:'Bunny',bot:['토실이','Bun']},{k:'red',ko:'여우',en:'Fox',bot:['여우비','Foxy']},{k:'green',ko:'개구리',en:'Frog',bot:['개굴이','Ribbit']},{k:'yellow',ko:'오리',en:'Duckling',bot:['뽀야','Ducky']},{k:'purple',ko:'고양이',en:'Kitten',bot:['나비','Whiskers']}];
@@ -843,7 +872,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='crit'){myCrit=el.dataset.k;try{localStorage.setItem('fw_cr',myCrit)}catch(e){}if(nameAuto)rollName();renderCrits();sfx('pop');return}
   if(a==='dice'){rollName();sfx('pop');el.classList.remove('spin');void el.offsetWidth;el.classList.add('spin');return}
   if(a==='host')return hostOnline();if(a==='solo')return startSolo();if(a==='join')return joinOnline();
-  if(a==='lang'){LANG=LANG==='en'?'ko':'en';try{localStorage.setItem('fw_lang',LANG);if(/^\/(en|ko)?\/?$/.test(location.pathname))history.replaceState(null,'','/'+LANG)}catch(e){}applyLang();return}
+  if(a==='lang'){$('#menu').classList.remove('on');LANG=LANG==='en'?'ko':'en';try{localStorage.setItem('fw_lang',LANG);if(/^\/(en|ko)?\/?$/.test(location.pathname))history.replaceState(null,'','/'+LANG)}catch(e){}applyLang();return}
   if(a==='rules'){$('#menu').classList.remove('on');$('#rules').classList.add('on');return}
   if(a==='bug'){$('#menu').classList.remove('on');$('#bug').classList.add('on');setTimeout(()=>$('#bugTxt').focus(),50);return}
   if(a==='bugSend')return sendBug();
