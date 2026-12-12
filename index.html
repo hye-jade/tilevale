@@ -339,6 +339,52 @@ body[data-theme=medieval] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot
 body[data-theme=korean] :is(.card,.tray,.pc,.ib,.hint,.tp,.chip,.rb,.frot,.rx button,.vcbar)::after{background:linear-gradient(170deg,rgba(43,40,36,.55),rgba(43,40,36,.28) 50%,rgba(43,40,36,.5))}
 body[data-theme=korean] .card{border-radius:12px}body[data-theme=korean] .tray{border-radius:12px}body[data-theme=korean] :is(.pc,.ib,.rb,.rx button){border-radius:9px}
 body[data-theme=korean] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.tp,.chip){box-shadow:0 1px 1px rgba(20,15,10,.05),0 10px 24px -12px rgba(30,25,20,.4)!important}
+
+/* ======== logos ======== */
+.logo{margin:0 0 6px;display:flex;justify-content:center;font-weight:400}
+.logo .lg-s{font-family:'Cinzel','Cormorant Garamond',serif;font-weight:600;letter-spacing:.42em;font-size:13px;text-indent:.42em}
+html[lang=en] .logo .lg-s{font-family:'Gowun Batang',serif;letter-spacing:.3em;text-indent:.3em;font-size:15px}
+/* fairytale: gold-foil lettering with twinkles */
+.lg-fan{position:relative;text-align:center;padding:10px 40px 4px}
+.lg-fan .lg-t{display:block;font-family:'Gowun Batang','Cormorant Garamond',serif;font-weight:700;font-size:clamp(64px,11vw,104px);line-height:1;letter-spacing:.02em;
+  background:linear-gradient(175deg,#fffdf4 0%,#ffe9a8 38%,#f7c46b 55%,#ffd7ec 78%,#fff3fb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(122,88,190,.85)) drop-shadow(0 3px 0 rgba(90,60,150,.5)) drop-shadow(0 14px 26px rgba(60,30,110,.55))}
+html[lang=en] .lg-fan .lg-t{font-family:'Cormorant Garamond',serif;font-style:italic;letter-spacing:.01em}
+.lg-fan .lg-s{display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;margin-top:10px;text-shadow:0 1px 8px rgba(60,30,110,.7)}
+.lg-fan .lg-s i{width:42px;height:1px;background:linear-gradient(90deg,transparent,#fff)}.lg-fan .lg-s i:last-child{transform:scaleX(-1)}
+.spk{position:absolute;filter:drop-shadow(0 0 6px rgba(255,236,170,.9));animation:twk 2.8s ease-in-out infinite}
+@keyframes twk{0%,100%{transform:scale(.55) rotate(0);opacity:.55}50%{transform:scale(1) rotate(25deg);opacity:1}}
+/* medieval: heraldic ribbon banner */
+.lg-med{display:flex;flex-direction:column;align-items:center}
+.lg-crest{width:58px;height:66px;margin-bottom:-14px;position:relative;z-index:2;filter:drop-shadow(0 4px 8px rgba(30,15,5,.5))}
+.lg-ribbon{position:relative;width:min(560px,92vw);height:clamp(96px,15vw,124px);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 18px rgba(30,15,5,.5))}
+.lg-ribbon .rb-bg{position:absolute;inset:0;width:100%;height:100%}
+.lg-med .lg-t{position:relative;margin-top:-6px;font-family:'Nanum Myeongjo','Cinzel',serif;font-weight:800;font-size:clamp(44px,7.6vw,66px);letter-spacing:.12em;text-indent:.12em;
+  background:linear-gradient(180deg,#fff4cf 0%,#f2d27a 45%,#c9952f 60%,#f7e2a2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3d0c0a)}
+html[lang=en] .lg-med .lg-t{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.08em}
+.lg-med .lg-s{color:#fbefd2;margin-top:4px;text-shadow:0 2px 8px rgba(30,15,5,.8)}
+/* 조선: palace 현판 */
+.lg-kor{display:flex;flex-direction:column;align-items:center}
+.hp-cords{display:flex;gap:min(260px,46vw);height:26px}.hp-cords i{width:2px;background:linear-gradient(#b5413a,#7f2b26);position:relative}
+.hp-cords i::after{content:'';position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:#e3b448;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.hp{position:relative;padding:9px;border-radius:4px;
+  background:repeating-linear-gradient(90deg,#2f6db0 0 10px,#e3b448 10px 14px,#b5413a 14px 24px,#3a8a6e 24px 34px,#f4efe2 34px 37px);
+  box-shadow:0 0 0 3px #1c1a18,0 0 0 4px #c9a24e,0 18px 34px -10px rgba(10,8,5,.7)}
+.hp::before{content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.35);border-radius:2px;pointer-events:none}
+.hp-in{position:relative;padding:16px clamp(34px,6vw,58px) 18px;border-radius:2px;
+  background:radial-gradient(120% 140% at 50% 0%,#2b3140 0%,#161a23 70%),#161a23;box-shadow:inset 0 0 0 2px #c9a24e,inset 0 0 0 5px #161a23,inset 0 0 0 6px rgba(201,162,78,.55),inset 0 10px 30px rgba(0,0,0,.6)}
+.lg-kor .lg-t{display:block;font-family:'Song Myung','Gowun Batang',serif;font-size:clamp(52px,9vw,82px);line-height:1;letter-spacing:.18em;text-indent:.18em;
+  background:linear-gradient(180deg,#fff1c2 0%,#e9c46a 40%,#b8872c 62%,#f3d98f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+html[lang=en] .lg-kor .lg-t{font-family:'Cinzel',serif;font-size:clamp(40px,7vw,62px);letter-spacing:.1em}
+.lg-kor .lg-s{color:#fbf6ea;margin-top:12px;text-shadow:0 1px 8px rgba(10,8,5,.8)}
+.tag{margin-top:10px!important}
+
+#home::before{background:radial-gradient(ellipse 62% 42% at 50% 24%,rgba(30,16,60,.5),transparent 72%),radial-gradient(ellipse at 50% 55%,rgba(255,250,241,.08),rgba(60,40,110,.32))!important}
+body[data-theme=medieval] #home::before{background:radial-gradient(ellipse 62% 42% at 50% 24%,rgba(40,20,5,.55),transparent 72%),radial-gradient(ellipse at 50% 55%,transparent,rgba(40,20,5,.35))!important}
+body[data-theme=korean] #home::before{background:radial-gradient(ellipse 62% 42% at 50% 24%,rgba(15,12,10,.55),transparent 72%),radial-gradient(ellipse at 50% 55%,transparent,rgba(15,12,10,.32))!important}
+.tag{max-width:min(520px,90vw);line-height:1.5;text-shadow:0 1px 10px rgba(10,5,20,.75)!important}
+html[lang=en] .tag{letter-spacing:.1em;font-size:11.5px}
+.logo .lg-s{text-shadow:0 1px 10px rgba(10,5,20,.8)!important}
 </style>
 </head>
 <body>
@@ -346,11 +392,11 @@ body[data-theme=korean] :is(.glass,.pc,.ib,.rx button,.vcbar,.tray,.hint,.frot,.
 <button class="chip langfix" data-a="lang" id="langBtn"></button>
 
 <section class="screen on" id="home"><div class="homewrap">
-  <h1 class="title" data-t="동화길|Fableway"></h1>
+  <h1 class="logo" id="logo" aria-label="동화길 Fableway"></h1>
   <p class="tag" data-t="타일을 이어 붙여 같이 만드는 동화 마을 · 2~5명|Build a storybook land together, one tile at a time · 2–5 players"></p>
   <div class="card hcard">
     <div class="lbl" data-t="이름|Your name"></div>
-    <div class="namebox"><input class="in" id="nameIn" maxlength="10" autocomplete="off"><button class="dice" data-a="dice" title="random"><i data-ic="dice" data-sz="20"></i></button></div>
+    <div class="namebox"><input class="in" id="nameIn" maxlength="14" autocomplete="off"><button class="dice" data-a="dice" title="random"><i data-ic="dice" data-sz="20"></i></button></div>
     <div class="crits" id="crits"></div>
     <div class="row"><button class="btn" data-a="host" data-t="방 만들기|Create room"></button><button class="btn pink" data-a="solo" data-t="혼자 하기|Play with bots"></button></div>
     <div class="or" data-t="친구 방에 들어가기|Join a friend"></div>
@@ -407,7 +453,7 @@ function applyLang(){
   $('#langBtn').innerHTML=ic('globe',15)+`<span>${LANG==='en'?'한국어':'English'}</span>`;$('#langMenu').innerHTML=ic('globe',16)+`<span>${LANG==='en'?'한국어로 보기':'View in English'}</span>`;
   $('#bugTxt').placeholder=t$('예) 타일이 안 놓여요 / 점수가 이상해요','e.g. I can\'t place a tile / the score looks wrong');
   if(!$('#nameIn').value||nameAuto)$('#nameIn').value=randName();
-  renderCrits();renderRules();renderTPick();paintIcons();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();renderTray()}}
+  renderCrits();renderRules();renderTPick();paintIcons();renderLogo();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();renderTray()}}
 }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -423,7 +469,7 @@ function renderCrits(){$('#crits').innerHTML=CRIT.map(c=>`<button class="crit${c
 const NADJ={ko:['졸린','용감한','수줍은','반짝이는','느긋한','장난꾸러기','다정한','씩씩한','엉뚱한','똑똑한','배고픈','신난','조용한','꿈꾸는'],en:['Sleepy','Brave','Shy','Sparkly','Mellow','Cheeky','Gentle','Bold','Quirky','Clever','Hungry','Merry','Quiet','Dreamy']};
 const NANI={ko:{blue:'토끼',red:'여우',green:'개구리',yellow:'오리',purple:'고양이'},en:{blue:'Bunny',red:'Fox',green:'Frog',yellow:'Duck',purple:'Kitten'}};
 let nameAuto=true;
-function randName(){const l=LANG==='en'?'en':'ko',a=NADJ[l][Math.floor(Math.random()*NADJ[l].length)];return (a+(l==='en'?' ':' ')+NANI[l][myCrit]).slice(0,10)}
+function randName(){const l=LANG==='en'?'en':'ko',a=NADJ[l][Math.floor(Math.random()*NADJ[l].length)];return (a+" "+NANI[l][myCrit]).slice(0,14)}
 function rollName(){$('#nameIn').value=randName();nameAuto=true}
 try{const sv=localStorage.getItem('fw_name');if(sv){$('#nameIn').value=sv;nameAuto=localStorage.getItem('fw_nauto')==='1'}}catch(e){}
 $('#nameIn').addEventListener('input',()=>{nameAuto=false;try{localStorage.setItem('fw_nauto','0')}catch(e){}});
@@ -462,8 +508,19 @@ const THEMENAMES={fantasy:['동화','Fairytale','🧚'],medieval:['중세','Medi
 const THEMEBG={fantasy:'#a5dcc6',medieval:'#b2c68a',korean:'#cdd6ba'};
 let THEMEK=(()=>{try{return localStorage.getItem('fw_theme')}catch(e){}})()||'fantasy';if(!THEMENAMES[THEMEK])THEMEK='fantasy';
 function renderTPick(){const h=Object.entries(THEMENAMES).map(([k,v])=>`<button class="tp${k===THEMEK?' on':''}" data-a="theme" data-k="${k}" style="--th:url(/assets/${k}/hero.webp)"><i></i>${LANG==='en'?v[1]:v[0]}</button>`).join('');document.querySelectorAll('[data-tp]').forEach(el=>{if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}})}
-async function applyTheme(k,boot){if(!THEMENAMES[k])k='fantasy';await Render.setTheme(k);THEMEK=k;try{localStorage.setItem('fw_theme',k)}catch(e){}document.body.dataset.theme=k;renderTPick();
+async function applyTheme(k,boot){if(!THEMENAMES[k])k='fantasy';await Render.setTheme(k);THEMEK=k;try{localStorage.setItem('fw_theme',k)}catch(e){}document.body.dataset.theme=k;renderTPick();renderLogo();
   BV.dirty=true;renderCrits();if(S){if(S.phase==='lobby')renderLobby();else{renderHUD();$('#mtray').dataset.h='';renderTray()}}if($('#final').classList.contains('on'))showFinal();if(!boot&&AU.ctx&&AU.mus)Music.setTheme(k);else Music.M.theme=k;}
+
+/* ================= logo lockups ================= */
+function renderLogo(){const el=$('#logo');if(!el)return;const en=LANG==='en';const main=en?'Fableway':'동화길',sub=en?'동화길':'FABLEWAY';
+  const star=(x,y,s,d)=>`<svg class="spk" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s" viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12 16.4 12.8 12.8 16.4 12 24 11.2 16.4 7.6 12.8 0 12 7.6 11.2 11.2 7.6 12 0Z" fill="#fff8d6"/></svg>`;
+  let h;
+  if(THEMEK==='medieval')h=`<div class="lg-med"><div class="lg-crest"><svg viewBox="0 0 64 72"><path d="M6 6h52v26c0 20-14 32-26 37C20 64 6 52 6 32Z" fill="#7a1f1c" stroke="#e8c879" stroke-width="3"/><path d="M14 13h36v19c0 15-10 24-18 28-8-4-18-13-18-28Z" fill="none" stroke="#e8c879" stroke-width="1.2" opacity=".7"/><path d="M32 20c-3 4-3 8 0 11 3-3 3-7 0-11zM32 31v15M26 40c2-3 4-4 6-4s4 1 6 4M24 33c3 0 6 1 8 4M40 33c-3 0-6 1-8 4" stroke="#f2dc9b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="lg-ribbon"><svg class="rb-bg" viewBox="0 0 600 130" preserveAspectRatio="none"><path d="M0 40 60 34 44 70 60 104 0 98Z" fill="#5a1414"/><path d="M600 40 540 34 556 70 540 104 600 98Z" fill="#5a1414"/><path d="M40 22Q300 4 560 22V96Q300 78 40 96Z" fill="#9b2a24"/><path d="M40 22Q300 4 560 22V96Q300 78 40 96Z" fill="none" stroke="#e8c879" stroke-width="3"/><path d="M54 32Q300 15 546 32V86Q300 69 54 86Z" fill="none" stroke="#e8c879" stroke-width="1" opacity=".6"/></svg>
+    <span class="lg-t">${main}</span></div><div class="lg-s">${sub}</div></div>`;
+  else if(THEMEK==='korean')h=`<div class="lg-kor"><div class="hp-cords"><i></i><i></i></div><div class="hp"><div class="hp-in"><span class="lg-t">${main}</span></div></div><div class="lg-s">${sub}</div></div>`;
+  else h=`<div class="lg-fan">${star(2,18,26,0)}${star(92,8,18,.8)}${star(86,70,14,1.6)}${star(10,74,12,2.2)}${star(48,-6,14,1.1)}<span class="lg-t">${main}</span><div class="lg-s"><i></i>${sub}<i></i></div></div>`;
+  el.innerHTML=h}
 /* ================= state & network ================= */
 let mode=null,peer=null,hostConn=null,G=null,S=null,myId=null,roomCode='',myNameStr='';
 const conns={},lastSeen={};let lastHeard=0,reconn=null;
@@ -475,7 +532,7 @@ function myName(){let n=$('#nameIn').value.trim();if(!n){rollName();n=$('#nameIn
 function newRoom(code){G={code,hostId:myId,phase:'lobby',players:[],settings:{river:true,inns:true,lvl:1,lang:LANG},game:null,gid:Math.random().toString(36).slice(2,8),t0:0}}
 function freeCrit(pref){const used=new Set(G.players.map(p=>p.cr));if(pref&&!used.has(pref))return pref;return (CRIT.find(c=>!used.has(c.k))||CRIT[0]).k}
 function addPlayer(id,name,cr,bot){if(G.players.find(p=>p.id===id))return;if(G.players.length>=5)return false;const c=freeCrit(cr);const C=CRIT.find(x=>x.k===c);
-  G.players.push({id,name:bot?(LANG==='en'?C.bot[1]:C.bot[0]):String(name).slice(0,10),cr:c,bot:!!bot,online:true,vc:false});return true}
+  G.players.push({id,name:bot?(LANG==='en'?C.bot[1]:C.bot[0]):String(name).slice(0,14),cr:c,bot:!!bot,online:true,vc:false});return true}
 function broadcast(){if(!isHost()||!G)return;S=G;const msg={t:'s',s:G};for(const cn of Object.values(conns)){try{cn.open&&cn.send(msg)}catch(e){}}onState(G,true)}
 function sendAll(m){for(const cn of Object.values(conns)){try{cn.open&&cn.send(m)}catch(e){}}}
 function act(a){if(isHost())hostAct(myId,a);else if(hostConn&&hostConn.open)hostConn.send(a)}
@@ -522,7 +579,7 @@ function setupHostPeer(pr){
     cn.on('data',d=>{const id=cn.peer;if(!G)return;lastSeen[id]=Date.now();
       if(d.t==='p'){const pl=G.players.find(p=>p.id===id);if(pl&&!pl.online){pl.online=true;broadcast()}return}
       if(d.t==='j'){conns[id]=cn;let pl=G.players.find(p=>p.id===id);
-        if(!pl){const old=G.players.find(p=>!p.bot&&!p.online&&p.name===String(d.n||'').slice(0,10));
+        if(!pl){const old=G.players.find(p=>!p.bot&&!p.online&&p.name===String(d.n||"").slice(0,14));
           if(old){const oid=old.id;old.id=id;old.online=true;if(G.game)G.game.players.forEach(p=>{if(p.id===oid)p.id=id})}
           else if(G.phase!=='lobby'){cn.send({t:'busy'});return}
           else if(addPlayer(id,d.n,d.cr)===false){cn.send({t:'full'});return}}
