@@ -13,8 +13,8 @@ const INST = {
 const EXTRA = { taiko_drum: ['C2', 'Gb2', 'C3'], woodblock: ['C5'] };
 const THEME_INST = {
   fantasy: ['music_box', 'orchestral_harp', 'string_ensemble_1', 'flute', 'pizzicato_strings'],
-  medieval: ['dulcimer', 'acoustic_guitar_nylon', 'recorder', 'cello', 'taiko_drum'],
-  korean: [],
+  medieval: ['dulcimer', 'acoustic_guitar_nylon', 'recorder', 'cello', 'taiko_drum', 'string_ensemble_1'],
+  korean: ['koto', 'shakuhachi', 'string_ensemble_1'],
 };
 const M = { ctx: null, out: null, rev: null, bus: null, theme: 'fantasy', buf: {}, loading: {}, base: 'assets/sound/', t: 0, bar: 0, timer: 0, on: false, gen: 0 };
 function notesOf(inst) { if (EXTRA[inst]) return EXTRA[inst]; const [a, b] = INST[inst]; const out = []; for (let o = a; o <= b; o++) for (const n of SAMPLED) out.push(n + o); return out; }
@@ -33,7 +33,7 @@ function setup(ctx, out) {
   M.rev = ctx.createConvolver(); M.rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.42; M.rev.connect(rg); rg.connect(comp);
   newChannel();
 }
-const TGAIN = { fantasy: 1, medieval: 1, korean: 0.27 };
+const TGAIN = { fantasy: 1, medieval: 1, korean: 1 };
 function newChannel(theme) { const c = M.ctx, dry = c.createGain(), wet = c.createGain(); dry.gain.value = wet.gain.value = TGAIN[theme || M.theme] || 1; dry.connect(M.bus); wet.connect(M.rev); M.cur = { dry, wet }; return M.cur; }
 function fadeOut(ch) { if (!ch) return; const t = M.ctx.currentTime; for (const g of [ch.dry, ch.wet]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.35); } setTimeout(() => { try { ch.dry.disconnect(); ch.wet.disconnect(); } catch (e) {} }, 1200); }
 // play one note: opts {vel, dur, pan, rev, attack, release, bend (semitones at end), push (start this many semis below), vib (depth in semis), vibDelay, rate}
@@ -83,23 +83,24 @@ const FAN = {
   },
 };
 const MED = {
-  beat: 0.27, barBeats: 6, // eighth notes, 6/8
+  beat: 0.31, barBeats: 6, // eighth notes, 6/8
   ch: [['D3', 'm'], ['C3', ''], ['D3', 'm'], ['A2', 'm'], ['D3', 'm'], ['C3', ''], ['G2', ''], ['D3', 'm']],
   A: [[['D5', 2], ['E5', 1], ['F5', 2], ['G5', 1]], [['E5', 2], ['C5', 1], ['E5', 2], ['G5', 1]], [['A5', 3], ['G5', 2], ['F5', 1]], [['E5', 4], ['D5', 1], ['E5', 1]],
     [['F5', 2], ['G5', 1], ['A5', 2], ['B5', 1]], [['C6', 2], ['B5', 1], ['A5', 2], ['G5', 1]], [['B5', 2], ['A5', 1], ['G5', 2], ['E5', 1]], [['D5', 6]]],
   B: [[['A5', 3], ['F5', 3]], [['G5', 3], ['E5', 3]], [['F5', 2], ['E5', 1], ['D5', 3]], [['C5', 3], ['E5', 3]], [['A5', 2], ['B5', 1], ['C6', 3]], [['G5', 3], ['E5', 3]], [['D5', 2], ['G5', 1], ['B5', 3]], [['A5', 6]]],
   render(bar, t0, b) {
     const sec = Math.floor(bar / 8) % 4, i = bar % 8, [rs, q] = this.ch[i], r = N(rs), ch = chord(r, q);
-    if (i % 2 === 0) { play('cello', N('D2'), t0, { dur: b * 12, vel: 0.2, attack: 0.6, sustain: 1, release: 1, pan: -0.3, rev: 0.5 }); play('cello', N('A2'), t0, { dur: b * 12, vel: 0.12, attack: 0.8, sustain: 1, release: 1, pan: 0.3, rev: 0.5 }); }
+    if (i % 2 === 0) { play('cello', N('D2'), t0, { dur: b * 12, vel: 0.13, attack: 0.6, sustain: 1, release: 1, pan: -0.3, rev: 0.5 }); play('cello', N('A2'), t0, { dur: b * 12, vel: 0.08, attack: 0.8, sustain: 1, release: 1, pan: 0.3, rev: 0.5 }); }
+    // warm strings under everything
+    ch.forEach((n, k) => play('string_ensemble_1', n + 12, t0, { dur: b * 6.1, vel: 0.07 - k * 0.01, attack: 0.7, release: 1.4, sustain: 1, pan: -0.25 + k * 0.25, rev: 0.7 }));
     // lute: broken chord
     const pat = [ch[0], ch[2], ch[0] + 12, ch[2], ch[1] + 12, ch[2]];
-    pat.forEach((n, k) => play('acoustic_guitar_nylon', n, t0 + k * b, { dur: 0.9, vel: k === 0 ? 0.42 : 0.28, pan: -0.35, rev: 0.4 }));
+    pat.forEach((n, k) => play('acoustic_guitar_nylon', n, t0 + k * b, { dur: 1.1, vel: k === 0 ? 0.3 : 0.17, pan: -0.35, rev: 0.5 }));
     // frame drum
-    play('taiko_drum', N('C3'), t0, { dur: 0.6, vel: 0.22, pan: 0.1, rev: 0.3 }); play('taiko_drum', N('Gb2'), t0 + 3 * b, { dur: 0.5, vel: 0.14, pan: 0.1, rev: 0.3 });
-    if (sec >= 1) play('taiko_drum', N('C3') + 7, t0 + 5 * b, { dur: 0.3, vel: 0.08, pan: 0.2, rev: 0.2 });
+    if (sec >= 1) play('taiko_drum', N('C3'), t0, { dur: 0.6, vel: 0.1, pan: 0.1, rev: 0.4 });
     // melody: dulcimer (A) ; recorder (B) ; both in last section
     const A = this.A[i], B = this.B[i];
-    if (sec !== 1) { let e = 0; for (const [n, d] of A) { play('dulcimer', N(n), t0 + e * b, { dur: d * b + 0.5, vel: 0.42, pan: 0.25, rev: 0.45 }); if (d >= 2) play('dulcimer', N(n), t0 + e * b + b / 2, { dur: 0.4, vel: 0.12, pan: 0.25 }); e += d; } }
+    if (sec !== 1) { let e = 0; for (const [n, d] of A) { play('dulcimer', N(n), t0 + e * b, { dur: d * b + 0.7, vel: 0.3, pan: 0.25, rev: 0.6 }); e += d; } }
     if (sec === 1 || sec === 3) { let e = 0; for (const [n, d] of B) { play('recorder', N(n) + (sec === 3 ? 0 : 0), t0 + e * b, { dur: d * b * 0.96, vel: sec === 3 ? 0.18 : 0.3, attack: 0.05, sustain: 1, release: 0.25, pan: -0.1, vib: 0.12, vibDelay: 0.4, rev: 0.5 }); e += d; } }
   },
 };
@@ -116,7 +117,7 @@ function ksBuffer(kind, midi) {
   const D = sr / f - 0.5, N = Math.floor(D), fr = D - N, C = (1 - fr) / (1 + fr);
   const rho = Math.pow(10, -3 / (T60 * f)), buf = new Float32Array(N + 2);
   // excitation: silk (soft, low-passed) for 가야금; hard 술대 strike for 거문고
-  let lp = 0; const a = geo ? 0.75 : 0.45; const pos = Math.max(2, Math.floor(N * (geo ? 0.12 : 0.22)));
+  let lp = 0; const a = geo ? 0.32 : 0.45; const pos = Math.max(2, Math.floor(N * (geo ? 0.12 : 0.22)));
   const ex = new Float32Array(N + 2); for (let i = 0; i < N + 2; i++) { lp += a * ((Math.random() * 2 - 1) - lp); ex[i] = lp; }
   for (let i = N + 1; i >= pos; i--) ex[i] -= ex[i - pos] * 0.7; // pluck position comb
   for (let i = 0; i < N + 2; i++) buf[i] = ex[i];
@@ -127,12 +128,12 @@ function ksBuffer(kind, midi) {
     const ap = C * avg + apx - C * apy; apx = avg; apy = ap; // fractional delay
     out[n] = y0; buf[idx] = ap; idx = (idx + 1) % (N + 1);
   }
-  if (geo) { for (let n = 0; n < Math.min(len, sr * 0.012); n++) out[n] += (Math.random() * 2 - 1) * 0.45 * (1 - n / (sr * 0.012)); // 술대 click
-    for (let n = 0; n < len; n++) out[n] = Math.tanh(out[n] * 1.8) / 1.2; }
+  if (geo) {
+    for (let n = 0; n < len; n++) out[n] = Math.tanh(out[n] * 1.1) / 0.9; }
   // gentle body: one-pole lowpass for warmth
-  let z = 0; const k = geo ? 0.35 : 0.5; for (let n = 0; n < len; n++) { z += k * (out[n] - z); out[n] = z; }
+  let z = 0; const k = geo ? 0.12 : 0.5; for (let pass = 0; pass < (geo ? 3 : 1); pass++) { z = 0; for (let n = 0; n < len; n++) { z += k * (out[n] - z); out[n] = z; } }
   let pk = 0; for (let n = 0; n < len; n++) pk = Math.max(pk, Math.abs(out[n])); const g = 0.9 / (pk || 1);
-  const ab = c.createBuffer(1, len, sr); const d = ab.getChannelData(0); for (let n = 0; n < len; n++) d[n] = out[n] * g * Math.min(1, n / 40);
+  const ab = c.createBuffer(1, len, sr); const d = ab.getChannelData(0); for (let n = 0; n < len; n++) d[n] = out[n] * g * Math.min(1, n / (geo ? 260 : 40));
   return (KS[key] = ab);
 }
 function pluck(kind, midi, t, o) {
@@ -173,45 +174,53 @@ function haegeumLine(notes, t0, b, o) {
 }
 function janggu(k, t) {
   const c = M.ctx, d = M.cur.dry;
-  const kung = v => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(74, t + 0.09); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38); o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.4);
-    const o2 = c.createOscillator(), g2 = c.createGain(); o2.frequency.value = 196; g2.gain.setValueAtTime(v * 0.25, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o2.connect(g2); g2.connect(d); o2.start(t); o2.stop(t + 0.15); };
+  const kung = v => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(74, t + 0.09); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38); o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.4);
+    const o2 = c.createOscillator(), g2 = c.createGain(); o2.frequency.value = 196; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(v * 0.25, t + 0.006); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o2.connect(g2); g2.connect(d); o2.start(t); o2.stop(t + 0.15); };
   const deok = (tt, v) => { const len = Math.floor(c.sampleRate * 0.09), b = c.createBuffer(1, len, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
     const s = c.createBufferSource(); s.buffer = b; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500; const rs = c.createBiquadFilter(); rs.type = 'bandpass'; rs.frequency.value = 1050; rs.Q.value = 9;
     const g = c.createGain(); g.gain.value = v; const g2 = c.createGain(); g2.gain.value = v * 1.1; s.connect(hp); hp.connect(g); s.connect(rs); rs.connect(g2); const p = c.createStereoPanner(); p.pan.value = 0.18; g.connect(p); g2.connect(p); p.connect(d); s.start(tt); };
+  if (k === 'soft') { kung(0.12); return; } if (k === 'tap') { deok(t, 0.035); return; }
   if (k === 'dung') { kung(0.5); deok(t, 0.28); } else if (k === 'kung') kung(0.36); else if (k === 'gideok') { deok(t - 0.06, 0.09); deok(t, 0.24); } else if (k === 'roll') for (let q = 0; q < 4; q++) deok(t + q * 0.055, 0.06 + q * 0.025);
 }
-const KPHR = [ // 12 eighths each · v 떠는음 · b 꺾는음 · u 미는음
-  [['A4', 3, ''], ['C5', 2, 'b'], ['A4', 1, ''], ['E4', 6, 'v']],
-  [['E4', 2, ''], ['G4', 1, ''], ['A4', 3, 'v'], ['C5', 2, 'b'], ['A4', 1, ''], ['A4', 3, '']],
-  [['E5', 6, 'v'], ['D5', 3, 'u'], ['C5', 3, 'b']],
-  [['A4', 6, 'v'], ['G4', 3, ''], ['E4', 3, 'v']],
-  [['A4', 2, ''], ['C5', 1, ''], ['D5', 3, 'u'], ['E5', 3, 'v'], ['D5', 2, ''], ['C5', 1, 'b']],
-  [['A4', 3, 'v'], ['E4', 3, ''], ['G4', 3, 'u'], ['A4', 3, '']],
-  [['C5', 3, 'b'], ['A4', 3, ''], ['E4', 6, 'v']],
-  [['A4', 9, 'v'], ['E4', 3, '']],
-];
-const KJANG = [[0, 'dung'], [2, 'gideok'], [3, 'kung'], [5, 'roll'], [6, 'kung'], [8, 'gideok'], [9, 'kung'], [11, 'roll']];
+/* 평조 (G A C D E) — a slow, lyrical 세마치-feel lullaby: 대금 (shakuhachi sample, breathy) and 해금 sing,
+   가야금 (koto sample) rolls softly, 거문고 marks the bar, strings hold open fifths underneath. */
+const KA = [ // [note, beats, ornament]  v 농현 · u 밀어올림 · b 꺾음
+  [['D5', 2, 'u'], ['E5', 1, '']], [['D5', 1.5, ''], ['C5', .5, ''], ['A4', 1, '']], [['G4', 2, ''], ['A4', 1, '']], [['C5', 3, 'v']],
+  [['D5', 2, 'u'], ['E5', 1, '']], [['G5', 1.5, ''], ['E5', .5, ''], ['D5', 1, '']], [['C5', 1, ''], ['D5', 1, 'b'], ['A4', 1, '']], [['G4', 3, 'v']]];
+const KB = [
+  [['E5', 2, 'u'], ['G5', 1, '']], [['A5', 3, 'v']], [['G5', 1.5, ''], ['E5', .5, ''], ['D5', 1, '']], [['E5', 3, 'v']],
+  [['D5', 2, ''], ['C5', 1, '']], [['A4', 1.5, ''], ['C5', .5, ''], ['D5', 1, 'u']], [['C5', 1, ''], ['A4', 1, 'b'], ['G4', 1, '']], [['G4', 3, 'v']]];
+const KROOT = { A: ['G2', 'D3', 'E3', 'C3', 'G2', 'E3', 'D3', 'G2'], B: ['C3', 'A2', 'E3', 'A2', 'D3', 'A2', 'D3', 'G2'] };
+const PYEONG = ['G', 'A', 'C', 'D', 'E'];
+function daegeum(line, t0, b, o) {
+  let e = 0; for (const [n, d, orn] of line) {
+    play('shakuhachi', N(n) + (o.oct || 0), t0 + e * b, { dur: d * b * 0.97, vel: o.vel || 0.34, attack: 0.14, sustain: 1, release: 0.5, pan: o.pan || -0.12, rev: 0.6,
+      vib: orn === 'v' ? 0.45 : d >= 2 ? 0.16 : 0, vibHz: orn === 'v' ? 4.6 : 5, vibDelay: 0.35, push: orn === 'u' ? 1.6 : 0, bend: orn === 'b' ? -0.9 : 0 });
+    e += d;
+  }
+}
+function geoSoft(midi, t, vel) { // 거문고: deep, round pluck
+  pluck('geo', midi, t, { vel, dur: 2.2, pan: -0.28, rev: 0.3, push: 1 });
+}
 const KOR = {
-  beat: 0.25, barBeats: 12,
+  beat: 0.78, barBeats: 3,
   render(bar, t0, b) {
-    for (const [e, k] of KJANG) janggu(k, t0 + e * b);
-    const ph = KPHR[bar % KPHR.length], round = Math.floor(bar / KPHR.length);
-    // 거문고: low punctuation with 술대 accent
-    const root = bar % 4 === 3 ? 'E2' : 'A2';
-    pluck('geo', N(root), t0, { vel: 0.55, dur: 2, pan: -0.3, vib: bar % 2 ? 0.25 : 0, rev: 0.18 });
-    if (bar % 2 === 1) pluck('geo', N(root) + 7, t0 + 6 * b, { vel: 0.32, dur: 1.2, pan: -0.3, push: 2, rev: 0.18 });
-    // 가야금: the melody, with 앞꾸밈음 (grace notes) and 농현
-    let e = 0;
-    for (const [n, len, orn] of ph) {
-      const t = t0 + e * b, dur = len * b, o = { dur, vel: 0.62, pan: -0.08 };
-      if (orn === 'v') { o.vib = 0.9; o.vibHz = 6; } if (orn === 'b') o.bend = -1; if (orn === 'u') o.push = 2;
-      if (len >= 3 && (e + bar) % 2 === 0) pluck('gaya', N(n) + 2, t - 0.07, { vel: 0.22, dur: 0.12, damp: 0.08, pan: -0.08 });
-      pluck('gaya', N(n), t, o);
-      if (len >= 6 && round % 2 === 1) pluck('gaya', N(n) - 12, t + 3 * b, { vel: 0.3, dur: 1, pan: -0.2 });
-      e += len;
-    }
-    // 해금: follows the same line (heterophony) after the opening, legato with slides
-    if (bar >= 2 && bar % 8 !== 7) haegeumLine(ph.map(([n, l, o]) => [n, l, o]), t0 + b * 0.5, b, { pan: 0.28, vel: round % 2 ? 0.12 : 0.09 });
+    const sec = Math.floor(bar / 8) % 4, i = bar % 8, A = sec % 2 === 0, root = N((A ? KROOT.A : KROOT.B)[i]);
+    // strings: open fifth + ninth, breathing in slowly
+    [root + 12, root + 19, root + 26].forEach((n, k) => play('string_ensemble_1', n, t0, { dur: b * 3.05, vel: 0.075 - k * 0.012, attack: 0.9, release: 1.6, sustain: 1, pan: -0.25 + k * 0.25, rev: 0.7 }));
+    // 거문고 on the downbeat, a soft heartbeat 북
+    if (i % 2 === 0 || sec >= 2) geoSoft(root, t0, 0.22);
+    janggu('soft', t0); if (sec >= 1 && i % 2 === 1) janggu('tap', t0 + 2 * b);
+    // 가야금: gentle rolled chord + a passing note
+    const roll = [root + 12, root + 19, root + 24]; roll.forEach((n, k) => play('koto', n, t0 + 0.02 + k * 0.11, { dur: 2.2, vel: 0.17 - k * 0.025, pan: 0.3, rev: 0.55 }));
+    const pass = N(PYEONG[(bar * 3 + 1) % 5] + '4'); if (i % 2 === 1) play('koto', pass, t0 + 1.5 * b, { dur: 1.6, vel: 0.11, pan: 0.35, rev: 0.6, bend: i === 7 ? -1 : 0 });
+    // melody voices
+    const line = (A ? KA : KB)[i];
+    if (sec === 0) daegeum(line, t0, b, { vel: 0.36 });
+    else if (sec === 1) { haegeumLine(line, t0, b, { pan: 0.22, vel: 0.05 }); }
+    else if (sec === 2) { let e = 0; for (const [n, d, orn] of line) { play('koto', N(n), t0 + e * b, { dur: d * b + 0.8, vel: 0.34, pan: 0.05, rev: 0.5, vib: orn === 'v' ? 0.6 : 0, vibHz: 5.5, vibDelay: 0.25, bend: orn === 'b' ? -1 : 0 }); e += d; }
+      if (i % 2 === 0) play('shakuhachi', root + 24, t0, { dur: b * 5.6, vel: 0.14, attack: 0.6, sustain: 1, release: 0.8, pan: -0.3, vib: 0.12, rev: 0.7 }); }
+    else { daegeum(line, t0, b, { vel: 0.32 }); haegeumLine(line, t0 + b * 0.25, b, { pan: 0.3, vel: 0.035 }); }
   },
 };
 const SONGS = { fantasy: FAN, medieval: MED, korean: KOR };

@@ -115,9 +115,9 @@ function geom(id, r) {
       let end = [T / 2, T / 2];
       if (sides.length === 1 && d.cl) end = add([T / 2, T / 2], NRM[sides[0]], -0.16 * T);
       const L = lineShape(sides, end); L.i = i; L.sides = sides; L.term = sides.length === 1;
-      (f.t === 'road' ? g.roads : g.rivers).push(L); g.anchors[i] = L.anchor;
+      (f.t === 'road' ? g.roads : g.rivers).push(L); g.anchors[i] = (d.cl && sides.length === 1) ? lerp(MID[sides[0]], [T / 2, T / 2], 0.2) : L.anchor;
       if (f.inn) g.inn = L;
-    } else if (f.t === 'cloister') g.anchors[i] = [0.73 * T, 0.8 * T];
+    } else if (f.t === 'cloister') g.anchors[i] = [0.5 * T, 0.6 * T];
     else if (f.t === 'field') {
       const pts = ports.map(portPt); const av = [pts.reduce((a, b) => a + b[0], 0) / pts.length, pts.reduce((a, b) => a + b[1], 0) / pts.length];
       g.anchors[i] = lerp(av, [T / 2, T / 2], pts.length >= 8 ? 0.15 : 0.32); g.fieldPts = g.fieldPts || {}; g.fieldPts[i] = av;
@@ -129,6 +129,42 @@ function geom(id, r) {
     let p = a; for (let k = 0; k < 6 && blocked(g, p, 0.13 * T); k++) p = lerp(p, g.fieldPts[i], 0.3);
     g.anchors[i] = p;
   }
+  // fields that crowd another cue move to the free-est spot inside their own area
+  const near = (p, i) => Math.min(9, ...Object.entries(g.anchors).filter(([j]) => j != i && d.f[j].t !== 'river').map(([, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])));
+  const fports = []; d.f.forEach((f, j) => { if (f.t === 'field') for (const q of f.p) fports.push([j, portPt(E.rotPort(q, r))]); });
+  for (const [i, a] of Object.entries(g.anchors)) {
+    if (d.f[i].t !== 'field' || (near(a, i) >= 0.27 * T && !blocked(g, a, 0.06 * T))) continue;
+    let best = a, bs = -1e9;
+    for (let gx = 0.14; gx <= 0.861; gx += 0.04) for (let gy = 0.14; gy <= 0.861; gy += 0.04) {
+      const c = [gx * T, gy * T]; if (blocked(g, c, 0.06 * T)) continue;
+      let own = null, od = 1e9; for (const [j, q] of fports) { const dd = Math.hypot(q[0] - c[0], q[1] - c[1]); if (dd < od) { od = dd; own = j; } }
+      if (own != i) continue;
+      const sc = Math.min(near(c, i), 0.3 * T) - 0.15 * Math.hypot(c[0] - a[0], c[1] - a[1]); if (sc > bs) { bs = sc; best = c; }
+    }
+    g.anchors[i] = best;
+  }
+  // keep cues apart: fields give way first, then everyone nudges a little
+  const ids = Object.keys(g.anchors), MIN = 0.27 * T, clamp = v => Math.min(0.86 * T, Math.max(0.14 * T, v));
+  for (let it = 0; it < 40; it++) {
+    let moved = false;
+    for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
+      const A = g.anchors[ids[x]], B = g.anchors[ids[y]]; let dx = B[0] - A[0], dy = B[1] - A[1], dd = Math.hypot(dx, dy);
+      if (dd >= MIN) continue; if (dd < 1) { dx = 1; dy = 0.3; dd = Math.hypot(dx, dy); }
+      if (d.f[ids[x]].t === 'river' || d.f[ids[y]].t === 'river') continue;
+      const push = (MIN - dd) + 1, ux = dx / dd, uy = dy / dd;
+      const PR = { field: 3, road: 2, city: 1, cloister: 0 }; let pa = PR[d.f[ids[x]].t], pb = PR[d.f[ids[y]].t];
+      const mv = (P, sgn, w) => [clamp(P[0] + sgn * ux * push * w), clamp(P[1] + sgn * uy * push * w)];
+      const bad = (i, P) => d.f[i].t === 'field' && blocked(g, P, 0.04 * T);
+      let wa = pa + pb ? pa / (pa + pb) : 0.5;
+      if (bad(ids[x], mv(A, -1, wa))) wa = 0; else if (bad(ids[y], mv(B, 1, 1 - wa))) wa = 1;
+      const nA = mv(A, -1, wa), nB = mv(B, 1, 1 - wa);
+      if ((wa === 0 && bad(ids[y], nB)) || (wa === 1 && bad(ids[x], nA))) continue;
+      if (Math.hypot(nA[0] - A[0], nA[1] - A[1]) + Math.hypot(nB[0] - B[0], nB[1] - B[1]) < 0.5) continue;
+      g.anchors[ids[x]] = nA; g.anchors[ids[y]] = nB;
+      moved = true;
+    }
+    if (!moved) break;
+  }
   return (GEOM[key] = g);
 }
 function blocked(g, p, m) {
@@ -136,6 +172,7 @@ function blocked(g, p, m) {
   for (const c of g.cities) { if (sx.isPointInPath(c.fill, p[0], p[1])) return true; if (c.wall) { sx.lineWidth = m * 2; if (sx.isPointInStroke(c.wall, p[0], p[1])) return true; } }
   for (const L of g.roads.concat(g.rivers)) { sx.lineWidth = 0.15 * T + m * 2; if (sx.isPointInStroke(L.path, p[0], p[1])) return true; }
   if ((g.cl || g.well || g.cat) && Math.hypot(p[0] - T / 2, p[1] - T / 2) < 0.24 * T) return true;
+  if (g.cl && p[0] > 0.24 * T && p[0] < 0.76 * T && p[1] > 0.06 * T && p[1] < 0.72 * T) return true;
   return false;
 }
 /* ---------- ground ---------- */

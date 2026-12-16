@@ -385,6 +385,26 @@ body[data-theme=korean] #home::before{background:radial-gradient(ellipse 62% 42%
 .tag{max-width:min(520px,90vw);line-height:1.5;text-shadow:0 1px 10px rgba(10,5,20,.75)!important}
 html[lang=en] .tag{letter-spacing:.1em;font-size:11.5px}
 .logo .lg-s{text-shadow:0 1px 10px rgba(10,5,20,.8)!important}
+/* turn clarity */
+#game::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .5s;box-shadow:inset 0 0 0 4px var(--myc,#f27aac),inset 0 0 60px 6px color-mix(in srgb,var(--myc,#f27aac) 45%,transparent)}
+body.myturn #game::after{opacity:1;animation:myglow 2.2s ease-in-out infinite}
+@keyframes myglow{50%{opacity:.45}}
+body.myturn .hint{background:color-mix(in srgb,var(--myc) 88%,#fff 0%);color:#fff;box-shadow:0 8px 24px -8px var(--myc)}
+body.myturn .hint b{color:#fff!important}
+#turnban{position:absolute;left:50%;top:38%;z-index:30;pointer-events:none;display:flex;align-items:center;gap:14px;padding:12px 26px 12px 14px;border-radius:999px;background:var(--wc);color:#fff;font-weight:800;font-size:26px;letter-spacing:-.01em;box-shadow:0 18px 50px -12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4);opacity:0;transform:translate(-50%,-50%) scale(.7)}
+#turnban img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+#turnban small{display:block;font-size:13px;font-weight:600;opacity:.9}#turnban{white-space:nowrap}@media(max-width:600px){#turnban{font-size:21px;padding:10px 20px 10px 12px}#turnban img{width:42px;height:42px}#turnban small{font-size:11.5px}}
+#turnban.go{animation:tban 1.9s cubic-bezier(.2,1.2,.4,1) forwards}
+#turnban.sm{font-size:17px;padding:8px 18px 8px 10px;top:20%}#turnban.sm img{width:34px;height:34px}
+#turnban.sm.go{animation-duration:1.4s}
+@keyframes tban{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+.hand .who{position:absolute;left:-12px;top:-12px;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--wc);display:none;z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.hand .who img{width:100%;height:100%;object-fit:contain;padding:2px}
+.hand.theirs .who{display:block}
+.hand.theirs canvas{box-shadow:0 0 0 3px var(--wc),0 6px 14px rgba(40,60,50,.3)!important}
+.hand.theirs.has .hlab{display:block;color:#fff;background:var(--wc);font-weight:700;font-size:10.5px;padding:2px 8px;border-radius:999px;bottom:-11px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.deck.ready{animation:deckcall 1.1s ease-in-out infinite}
+@keyframes deckcall{50%{transform:translateY(-5px);filter:drop-shadow(0 0 10px var(--myc,#fff))}}
 </style>
 </head>
 <body>
@@ -419,11 +439,12 @@ html[lang=en] .tag{letter-spacing:.1em;font-size:11.5px}
   <div class="hint glass" id="hint"></div>
   <div class="tray glass" id="tray">
     <div class="deck" id="deck" title="D"><i></i><i></i><i></i><b id="deckN"></b></div>
-    <div class="hand" id="hand"><canvas id="tc" width="224" height="224"></canvas><span class="hlab" id="hlab"></span></div>
+    <div class="hand" id="hand"><span class="who"><img id="whoI" alt=""></span><canvas id="tc" width="224" height="224"></canvas><span class="hlab" id="hlab"></span></div>
     <button class="rb" id="rotB" data-a="rot" title="R"><i data-ic="rot" data-sz="22"></i></button>
     <div class="mtray" id="mtray"></div>
     <button class="btn pink endb" id="endB" data-a="end" style="display:none"></button>
   </div>
+  <div id="turnban"></div>
   <button class="frot" id="frot" data-a="rot" title="R"><i data-ic="rot" data-sz="22"></i></button>
   <canvas id="dragT" class="dragp" width="224" height="224"></canvas><img id="dragM" class="dragp" alt="">
 </section>
@@ -709,15 +730,19 @@ function draw(now){
     if(t.m){const P=g.players[t.m.p];const ms=Render.meepleSprite(t,P.color,t.m.big);let my=sy+ms.y*k;const md=BV.anims.find(a=>a.type==='mdrop'&&a.k===key);let mal=1;if(md){const p=Math.min(1,(now-md.t0)/450);my-=(1-back(p))*z*(md.soft?.08:.4);mal=md.soft?1:Math.min(1,p*3)}
       list.push({s:ms,x:sx+ms.x*k,y:my,a:mal,me:1})}}
   // pending tile (mine) or the current player's pending tile (others)
-  const gh=BV.sel&&candCells?{x:BV.sel.x,y:BV.sel.y,r:BV.sel.rs[BV.sel.i],pm:BV.pm,mine:1}:(BV.ghost&&g.phase==='place'&&BV.ghost.pid===curPid()&&!myTurn()?BV.ghost:null);
+  const gh=BV.pend&&BV.pend.seq===g.seq&&BV.pend.id===g.cur&&now-BV.pend.t<2500?BV.pend:BV.sel&&candCells?{x:BV.sel.x,y:BV.sel.y,r:BV.sel.rs[BV.sel.i],pm:BV.pm,mine:1}:(BV.ghost&&g.phase==='place'&&BV.ghost.pid===curPid()&&!myTurn()?BV.ghost:null);
   let fr=null;
   if(gh&&g.cur&&gh.x!=null){const t={x:gh.x,y:gh.y,id:g.cur,r:gh.r,n:g.seq};const [sx,sy]=w2s(t.x,t.y);const lift=gh.mine?5:3;
     const rs=BV.rotAnim&&gh.mine?Math.max(0,1-(now-BV.rotAnim)/260):0;
     ctx.save();ctx.globalAlpha=gh.mine?1:.7;ctx.shadowColor='rgba(40,40,90,.38)';ctx.shadowBlur=22;ctx.shadowOffsetY=10;ctx.translate(sx+z/2,sy+z/2-lift);if(rs)ctx.rotate(-rs*Math.PI/2*(1-ease(1-rs)));ctx.drawImage(Render.ground(t),-z/2,-z/2,z,z);ctx.restore();
     const pc=HEX[g.players[g.turn].color];ctx.save();ctx.globalAlpha=.75+.25*Math.sin(now/240);ctx.strokeStyle=pc;ctx.lineWidth=3.5;ctx.setLineDash([10,6]);ctx.lineDashOffset=-now/40;ctx.beginPath();ctx.roundRect(sx-3,sy-3-lift,z+6,z+6,9);ctx.stroke();ctx.restore();
+    if(!gh.mine){const P=g.players[g.turn];const nm=P.name;ctx.save();ctx.font='700 13px Pretendard,system-ui,sans-serif';const tw=ctx.measureText(nm).width;const bw=tw+40,bh=26,bx=sx+z/2-bw/2,by=sy-lift-bh-10;
+      ctx.fillStyle=pc;ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,13);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(sx+z/2-6,by+bh);ctx.lineTo(sx+z/2+6,by+bh);ctx.lineTo(sx+z/2,by+bh+6);ctx.fill();
+      const im=Render.IMG[(Render.theme!=='fantasy'?Render.theme+'/':'')+'m-'+P.color]||Render.IMG['m-'+P.color];if(im&&im.width)ctx.drawImage(im,bx+5,by+3,20*im.width/im.height,20);
+      ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(nm,bx+30,by+bh/2+1);ctx.restore()}
     if(!rs)tileSprites(t,sx,sy-lift,k,gh.mine?1:.7,list);
     if(gh.pm&&!(DR&&DR.kind==='meeple')){const geo=Render.geom(t.id,t.r);const a=geo.anchors[gh.pm.fi];if(a){const field=Engine.DEFS[t.id].f[gh.pm.fi].t==='field';list.push({s:{n:Render.MEEPLE[g.players[g.turn].color],x:a[0],y:a[1]+.06*Render.T,h:(gh.pm.big?.48:.36)*Render.T,lie:field},x:sx+a[0]*k,y:sy-lift+(a[1]+.06*Render.T)*k,a:gh.mine?1:.8})}}
-    if(gh.mine)fr=[sx+z-8,sy-lift-8]}
+    if(gh.mine&&gh!==BV.pend)fr=[sx+z-8,sy-lift-8]}
   const frb=$('#frot');if(fr&&!DR){frb.style.display='flex';frb.style.left=fr[0]+'px';frb.style.top=fr[1]+'px'}else frb.style.display='none';
   // sprites y-sorted
   list.sort((a,b)=>a.y-b.y);
@@ -737,7 +762,7 @@ function draw(now){
   BV.parts=BV.parts.filter(p=>(now-p.t0)/1000<p.life);
   for(const a of BV.anims){if(a.type==='pop'){const p=(now-a.t0)/a.dur;if(p>1)continue;const [sx,sy]=w2s(a.x,a.y);const yy=sy-ease(Math.min(1,p*1.4))*z*.55;ctx.save();ctx.globalAlpha=p<.75?1:1-(p-.75)/.25;const sc=p<.15?back(p/.15):1;
       ctx.translate(sx,yy);ctx.scale(sc,sc);ctx.font=`800 ${Math.round(Math.max(22,z*.3))}px Pretendard Variable,Pretendard,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(a.text,0,0);ctx.fillStyle=a.c;ctx.fillText(a.text,0,0);ctx.restore()}
-    if(a.type==='mret'){const p=(now-a.t0)/900;if(p>1)continue;const [sx,sy]=w2s(a.x,a.y);ctx.save();Render.drawSprite(ctx,a.s,sx,sy-ease(p)*z*.6,k*(1+p*.2),1-p);ctx.restore()}
+    if(a.type==='mret'){const p=Math.max(0,(now-a.t0)/900);if(p>1)continue;const [sx,sy]=w2s(a.x,a.y);ctx.save();Render.drawSprite(ctx,a.s,sx,sy-ease(p)*z*.6,k*(1+p*.2),1-p);ctx.restore()}
     if(a.type==='ring'){const p=(now-a.t0)/a.dur;if(p>1)continue;for(const key of a.tiles){const t=g.board[key];if(!t)continue;const [sx,sy]=w2s(t.x,t.y);ctx.save();ctx.globalAlpha=(1-p)*.55;ctx.fillStyle=a.c;ctx.beginPath();ctx.roundRect(sx+2,sy+2,z-4,z-4,10);ctx.fill();ctx.restore()}}}
   BV.anims=BV.anims.filter(a=>now-a.t0<(a.dur||900)+50);
 }
@@ -799,7 +824,7 @@ function tapAt(e){if(!canPlace())return;const [cx,cy]=cellAt(e);if(selectCell(cx
 function rotate(){if(!canPlace())return;if(BV.sel){if(BV.sel.rs.length<2){sfx('no');toast(t$('여기서는 이 방향으로만 맞아요','Only one direction fits here'));return}BV.sel.i=(BV.sel.i+1)%BV.sel.rs.length;BV.prefR=BV.sel.rs[BV.sel.i];
     if(BV.pm&&!Engine.spotsFor(S.game,BV.sel.x,BV.sel.y,S.game.cur,curR()).some(s=>s.i===BV.pm.fi))BV.pm=null;BV.rotAnim=performance.now();sendGhost()}
   else BV.prefR=(BV.prefR+1)%4;sfx('rot');renderTray();BV.dirty=true}
-function endTurn(){if(!BV.sel||!canPlace())return;const r=curR();BV.committed=BV.sel.x+','+BV.sel.y;act({t:'turn',x:BV.sel.x,y:BV.sel.y,r,fi:BV.pm?BV.pm.fi:null,big:BV.pm?BV.pm.big:false});BV.sel=null;BV.pm=null;renderTray()}
+function endTurn(){if(!BV.sel||!canPlace())return;const r=curR();BV.committed=BV.sel.x+','+BV.sel.y;BV.pend={x:BV.sel.x,y:BV.sel.y,r,pm:BV.pm,seq:S.game.seq,id:S.game.cur,mine:1,t:performance.now()};act({t:'turn',x:BV.sel.x,y:BV.sel.y,r,fi:BV.pm?BV.pm.fi:null,big:BV.pm?BV.pm.big:false});BV.sel=null;BV.pm=null;renderTray()}
 function backToHand(){if(!BV.sel)return;BV.sel=null;BV.pm=null;sendGhost();renderTray();BV.dirty=true}
 let ghT=0;function sendGhost(){if(mode==='solo')return;clearTimeout(ghT);ghT=setTimeout(()=>{if(BV.sel)act({t:'gh',x:BV.sel.x,y:BV.sel.y,r:curR(),pm:BV.pm});else act({t:'gh',x:null})},60)}
 function onGhost(d){BV.ghost=d.x==null?null:d;BV.dirty=true}
@@ -819,6 +844,7 @@ function onState(s,local){const prev=prevS;prevS=JSON.parse(JSON.stringify(s));
   if(s.phase==='lobby'){if(!$('#lobby').classList.contains('on'))show('lobby');document.querySelectorAll('.ov').forEach(o=>o.id!=='rules'&&o.id!=='bug'&&o.classList.remove('on'));renderLobby();vcUI();vcSync();return}
   if(!$('#game').classList.contains('on')){show('game');BV.sel=null}
   const g=s.game,pg=prev&&prev.game&&prev.gid===s.gid?prev.game:null;const now=performance.now();
+  if(!pg&&!g.over&&g.seq<=1)setTimeout(()=>{if(S&&S.game&&S.gid===s.gid)turnBanner(S.game)},700);
   if(pg){ // animations
     for(const key of g.order.slice(pg.order.length)){const soft=key===BV.committed;BV.anims.push({type:'drop',k:key,t0:now,dur:soft?260:520,soft});if(!soft)sfx('place');ensureVisible(g.board[key])}BV.committed=null;
     if(g.drawn&&!pg.drawn&&g.cur){const h=$('#hand');h.classList.remove('flip');void h.offsetWidth;h.classList.add('flip');sfx('sel')}
@@ -828,13 +854,21 @@ function onState(s,local){const prev=prevS;prevS=JSON.parse(JSON.stringify(s));
       scoreFx(g.last.ev,pg,g,now)}
     if(g.over&&!pg.over){scoreFx(g.final,pg,g,now+300,true);setTimeout(()=>{sfx('fin');showFinal()},2600)}
     if(g.turn!==pg.turn&&!g.over&&g.players[g.turn].id===myId){setTimeout(()=>sfx('turn'),450);BV.prefR=0}
+    if(g.turn!==pg.turn&&!g.over)turnBanner(g)
     if(g.phase==='meeple'&&pg.phase!=='meeple'&&g.players[g.turn].id===myId&&g.placed){const t=g.board[g.placed];const [sx,sy]=w2s(t.x,t.y);if(BV.z<105||sx<20||sy<80||sx>BV.W-BV.z-20||sy>BV.H-BV.z-170){BV.touched=-1e9;ensureVisible(t,118)}}
   }else if(g.over)setTimeout(showFinal,300);
   if(!g.over)$('#final').classList.remove('on');
+  if(BV.pend&&(g.seq!==BV.pend.seq||g.cur!==BV.pend.id))BV.pend=null;
   if(!(myTurn()&&g.phase==='place'&&g.drawn)){BV.sel=null;BV.pm=null}
   if(g.phase!=='place')BV.ghost=null;
   computeCands();if(BV.sel&&candCells&&!candCells[BV.sel.x+','+BV.sel.y])BV.sel=null;
   renderHUD();renderTray();vcUI();vcSync();BV.dirty=true}
+function josa(w,a,b){const c=(w||'').charCodeAt((w||'').length-1);return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?a:b):b}
+function turnBanner(g){const P=g.players[g.turn];const me=P.id===myId;const el=$('#turnban');el.style.setProperty('--wc',HEX[P.color]);
+  el.innerHTML=`<img src="${IMGSRC(P.color)}"><span>${me?t$('내 차례!','Your turn!'):esc(P.name)+t$('의 차례','\'s turn')}${me?`<small>${t$('덱에서 타일을 뽑으세요','Draw a tile from the deck')}</small>`:''}</span>`;
+  el.className=me?'':'sm';void el.offsetWidth;el.classList.add('go');
+  if(me){try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}if(document.hidden)flashTitle()}}
+let ttl=null;function flashTitle(){if(ttl)return;const base=document.title;let on=0;ttl=setInterval(()=>{if(!document.hidden){clearInterval(ttl);ttl=null;document.title=base;return}document.title=(on^=1)?t$('● 내 차례!','● Your turn!'):base},900)}
 function ensureVisible(t,zmin){const dock=(BV.W<640?170:150)/2/BV.z;if(performance.now()-(BV.touched||-1e9)>7000){BV.tgt={x:t.x+.5,y:t.y+.5+dock*.6,z:Math.max(BV.z,zmin||96)};return}const [sx,sy]=w2s(t.x+.5,t.y+.5);if(sx<40||sy<90||sx>BV.W-40||sy>BV.H-170)BV.tgt={x:t.x+.5,y:t.y+.5,z:BV.z}}
 function scoreFx(evs,pg,g,t0,final){if(!evs||!evs.length)return;let i=0;
   for(const ev of evs){if(!ev.win.length||!ev.pts)continue;const d=final?i*260:0;i++;
@@ -854,10 +888,12 @@ function renderTray(){const g=S&&S.game;if(!g)return;const P=g.players[g.turn];c
   hand.classList.toggle('has',!!showTile);hand.classList.toggle('grab',!!(showTile&&mine));
   const r=mine?curR():(BV.ghost&&BV.ghost.r!=null?BV.ghost.r:0);
   if(showTile)paintTile($('#tc'),g.cur,r);else $('#tc').getContext('2d').clearRect(0,0,224,224);
-  $('#hlab').textContent=g.over?'':showTile?(mine?t$('끌어다 놓기','Drag me'):t$(`${P.name}의 타일`,`${P.name}'s tile`)):(mine&&BV.sel?t$('보드 위에','On the board'):canDraw()?t$('← 뽑기','← Draw'):'');
+  hand.classList.toggle('theirs',!!(showTile&&!mine));hand.style.setProperty('--wc',HEX[P.color]);if(showTile&&!mine){const wi=$('#whoI');if(wi.dataset.s!==P.color){wi.dataset.s=P.color;wi.src=IMGSRC(P.color)}}
+  if(me)document.body.style.setProperty('--myc',HEX[me.color]);document.body.classList.toggle('myturn',!!(mine&&!g.over));
+  $('#hlab').textContent=g.over?'':showTile?(mine?t$('끌어다 놓기','Drag me'):t$(`${P.name}${josa(P.name,'이','가')} 뽑음`,`${P.name} drew`)):(mine&&BV.sel?t$('보드 위에','On the board'):canDraw()?t$('← 뽑기','← Draw'):'');
   $('#rotB').disabled=!canPlace();
   // critters: real count
-  const pm=mine?BV.pm:null;const dm=DR&&DR.kind==='meeple'?DR:null;
+  const pm=mine?(BV.pm||(BV.pend&&BV.pend.pm)):null;const dm=DR&&DR.kind==='meeple'?DR:null;
   if(me){const avail=me.meeples-((pm&&!pm.big)||(dm&&!dm.big)?1:0),bigA=me.big-((pm&&pm.big)||(dm&&dm.big)?1:0);
     let h='';for(let i=0;i<7;i++)h+=`<img class="mslot${i<avail?'':' gone'}${mine&&BV.sel&&i<avail?' live':''}" src="${IMGSRC(me.color)}" draggable="false" style="--i:${i}">`;
     if(g.opts.inns)h+=`<span class="mslot big${bigA>0?'':' gone'}${mine&&BV.sel&&bigA>0?' live':''}"><img src="${IMGSRC(me.color)}" draggable="false"><b>⭐</b></span>`;
