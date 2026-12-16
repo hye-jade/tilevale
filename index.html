@@ -525,14 +525,15 @@ function renderLogo(){const el=$('#logo');if(!el)return;const en=LANG==='en';con
 let mode=null,peer=null,hostConn=null,G=null,S=null,myId=null,roomCode='',myNameStr='';
 const conns={},lastSeen={};let lastHeard=0,reconn=null;
 const PFX='tilevale-';
+const CID=(()=>{try{let k=sessionStorage.getItem('tv_cid');if(!k){k=Math.random().toString(36).slice(2,12);sessionStorage.setItem('tv_cid',k)}return k}catch(e){return Math.random().toString(36).slice(2,12)}})();
 const PEER_OPTS={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:'stun:stun.cloudflare.com:3478'}],sdpSemantics:'unified-plan'}};
 const isHost=()=>mode==='host'||mode==='solo';
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function myName(){let n=$('#nameIn').value.trim();if(!n){rollName();n=$('#nameIn').value}try{localStorage.setItem('fw_name',n);localStorage.setItem('fw_nauto',nameAuto?'1':'0')}catch(e){}return n}
 function newRoom(code){G={code,hostId:myId,phase:'lobby',players:[],settings:{river:true,inns:true,lvl:1,lang:LANG},game:null,gid:Math.random().toString(36).slice(2,8),t0:0}}
 function freeCrit(pref){const used=new Set(G.players.map(p=>p.cr));if(pref&&!used.has(pref))return pref;return (CRIT.find(c=>!used.has(c.k))||CRIT[0]).k}
-function addPlayer(id,name,cr,bot){if(G.players.find(p=>p.id===id))return;if(G.players.length>=5)return false;const c=freeCrit(cr);const C=CRIT.find(x=>x.k===c);
-  G.players.push({id,name:bot?(LANG==='en'?C.bot[1]:C.bot[0]):String(name).slice(0,14),cr:c,bot:!!bot,online:true,vc:false});return true}
+function addPlayer(id,name,cr,bot,k){if(G.players.find(p=>p.id===id))return;if(G.players.length>=5)return false;const c=freeCrit(cr);const C=CRIT.find(x=>x.k===c);
+  G.players.push({id,name:bot?(LANG==='en'?C.bot[1]:C.bot[0]):String(name).slice(0,14),cr:c,bot:!!bot,online:true,vc:false,k:k||null});return true}
 function broadcast(){if(!isHost()||!G)return;S=G;const msg={t:'s',s:G};for(const cn of Object.values(conns)){try{cn.open&&cn.send(msg)}catch(e){}}onState(G,true)}
 function sendAll(m){for(const cn of Object.values(conns)){try{cn.open&&cn.send(m)}catch(e){}}}
 function act(a){if(isHost())hostAct(myId,a);else if(hostConn&&hostConn.open)hostConn.send(a)}
@@ -579,11 +580,11 @@ function setupHostPeer(pr){
     cn.on('data',d=>{const id=cn.peer;if(!G)return;lastSeen[id]=Date.now();
       if(d.t==='p'){const pl=G.players.find(p=>p.id===id);if(pl&&!pl.online){pl.online=true;broadcast()}return}
       if(d.t==='j'){conns[id]=cn;let pl=G.players.find(p=>p.id===id);
-        if(!pl){const old=G.players.find(p=>!p.bot&&!p.online&&p.name===String(d.n||"").slice(0,14));
-          if(old){const oid=old.id;old.id=id;old.online=true;if(G.game)G.game.players.forEach(p=>{if(p.id===oid)p.id=id})}
+        if(!pl){const old=(d.k&&G.players.find(p=>!p.bot&&p.k===d.k&&p.id!==G.hostId))||G.players.find(p=>!p.bot&&!p.online&&p.name===String(d.n||"").slice(0,14));
+          if(old){const oid=old.id;old.id=id;old.online=true;old.offT=0;if(d.k)old.k=d.k;const oc=conns[oid];delete conns[oid];delete lastSeen[oid];if(oc&&oc!==cn){try{oc.close()}catch(e){}}if(G.game)G.game.players.forEach(p=>{if(p.id===oid)p.id=id})}
           else if(G.phase!=='lobby'){cn.send({t:'busy'});return}
-          else if(addPlayer(id,d.n,d.cr)===false){cn.send({t:'full'});return}}
-        else pl.online=true;
+          else if(addPlayer(id,d.n,d.cr,false,d.k)===false){cn.send({t:'full'});return}}
+        else{pl.online=true;pl.offT=0}
         toastAll(`${(G.players.find(p=>p.id===id)||{}).name} ${t$('입장','joined')}`);broadcast();return}
       if(d.t==='vc'){const pl=G.players.find(p=>p.id===id);if(pl){pl.vc=!!d.on;broadcast()}return}
       if(d.t==='cr'){if(G.phase==='lobby'){const pl=G.players.find(p=>p.id===id);if(pl&&!G.players.some(p=>p.cr===d.cr)){pl.cr=d.cr;broadcast()}}return}
@@ -595,7 +596,7 @@ function setupHostPeer(pr){
 function toastAll(m){toast(m)}
 function hostOnline(){const name=myName();if(!name)return;const code=String(rnd(1000,9999));toast(t$('방을 여는 중…','Opening a room…'));
   peer=new Peer(PFX+code,PEER_OPTS);keepAlive(peer);
-  peer.on('open',()=>{mode='host';myId='host';roomCode=code;myNameStr=name;newRoom(code);addPlayer('host',name,myCrit);show('lobby');broadcast()});
+  peer.on('open',()=>{mode='host';myId='host';roomCode=code;myNameStr=name;newRoom(code);addPlayer('host',name,myCrit,false,CID);show('lobby');broadcast()});
   peer.on('error',e=>{if(e.type==='unavailable-id'&&mode!=='host'){peer.destroy();hostOnline()}else if(mode!=='host')toast(t$('연결 실패: ','Connection failed: ')+e.type)});
   setupHostPeer(peer)}
 function startSolo(){const name=myName();if(!name)return;mode='solo';myId='host';newRoom('');G.settings.lvl=1;addPlayer('host',name,myCrit);addPlayer('bot1','',null,true);addPlayer('bot2','',null,true);show('lobby');broadcast()}
@@ -604,34 +605,35 @@ function joinOnline(code){const name=myName();if(!name)return;code=(code||$('#co
   toast(t$('방에 들어가는 중…','Joining…'));roomCode=code;myNameStr=name;
   peer=new Peer(PEER_OPTS);keepAlive(peer);
   peer.on('open',id=>{myId=id;mode='client';connectHost()});
-  peer.on('error',e=>{if(e.type==='peer-unavailable'&&reconn){if(++reconn.tries<14)return setTimeout(connectHost,1500);reconn=null;toast(t$('방에 다시 연결하지 못했어요','Could not reconnect'));return setTimeout(goHome,1500)}
+  peer.on('error',e=>{if(reconn&&mode==='client'){if(e.type==='peer-unavailable'&&reconn.mig&&++reconn.gone>=2){reconn=null;return migrate()}if(++reconn.tries<40)return setTimeout(connectHost,1500);reconn=null;toast(t$('방에 다시 연결하지 못했어요','Could not reconnect'));return setTimeout(goHome,1500)}
     if(mode==='client'||mode===null){toast(e.type==='peer-unavailable'?t$('그 번호의 방을 찾을 수 없어요','No room with that code'):t$('연결 실패: ','Connection failed: ')+e.type);if(e.type==='peer-unavailable')setTimeout(goHome,1800)}})}
-function connectHost(){if(!peer||mode!=='client')return;const cn=peer.connect(PFX+roomCode,{reliable:true,serialization:'json'});hostConn=cn;
-  setTimeout(()=>{if(mode==='client'&&hostConn===cn&&!cn.open){try{cn.close()}catch(e){}toast(t$('방에 연결하지 못했어요 · 방장 화면이 켜져 있는지 확인해 주세요','Could not connect · is the host still online?'));setTimeout(goHome,2500)}},25000);
-  cn.on('open',()=>{reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr,cr:myCrit});if(VC.on)setTimeout(()=>vcSet(true),400)});
+function connectHost(){if(!peer||mode!=='client')return;if(peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}if(reconn){reconn.tries++;return setTimeout(connectHost,1500)}}const cn=peer.connect(PFX+roomCode,{reliable:true,serialization:'json'});hostConn=cn;
+  setTimeout(()=>{if(mode==='client'&&hostConn===cn&&!cn.open){try{cn.close()}catch(e){}if(reconn&&++reconn.tries<40)return connectHost();toast(t$('방에 연결하지 못했어요 · 방장 화면이 켜져 있는지 확인해 주세요','Could not connect · is the host still online?'));setTimeout(goHome,2500)}},25000);
+  cn.on('open',()=>{reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr,cr:myCrit,k:CID});if(VC.on)setTimeout(()=>vcSet(true),400)});
   cn.on('data',d=>{lastHeard=Date.now();if(d.t==='p')return;
     if(d.t==='s'){S=d.s;onState(S)}else if(d.t==='gh')onGhost(d);else if(d.t==='rx')onRx(d);
     else if(d.t==='full'){toast(t$('방이 꽉 찼어요 (최대 5명)','Room is full (max 5)'));goHome()}
     else if(d.t==='busy'){toast(t$('이미 게임이 시작된 방이에요','That game has already started'));goHome()}
-    else if(d.t==='bye'){if(hostConn===cn){hostConn=null;onHostLost()}}});
-  cn.on('close',()=>{if(mode==='client'&&hostConn===cn)onHostLost()})}
-function onHostLost(){const snap=S;const cands=snap?snap.players.filter(p=>p.online&&!p.bot&&p.id!==snap.hostId):[];
+    else if(d.t==='bye'){if(hostConn===cn){hostConn=null;migrate()}}});
+  cn.on('close',()=>{if(mode==='client'&&hostConn===cn){hostConn=null;onHostLost()}})}
+function onHostLost(){if(mode!=='client'||reconn)return;if(!S)return migrate();toast(t$('연결이 잠깐 끊겼어요 · 다시 잇는 중…','Connection dropped · reconnecting…'),2500);reconn={tries:0,gone:0,mig:true};setTimeout(connectHost,600)}
+function migrate(){if(mode!=='client')return;const snap=S;const cands=snap?snap.players.filter(p=>p.online&&!p.bot&&p.id!==snap.hostId):[];
   if(!snap||!cands.length){toast(t$('방장과 연결이 끊겼어요','Lost connection to the host'));return setTimeout(()=>{if(mode==='client')goHome()},1800)}
   const nx=cands[0];toast(t$(`방장이 나갔어요 · ${nx.name}님이 새 방장!`,`Host left · ${nx.name} is the new host!`));
-  if(nx.id===myId)becomeHost(snap);else{reconn={tries:0};setTimeout(connectHost,2200)}}
+  if(nx.id===myId)becomeHost(snap);else{reconn={tries:0,gone:0,mig:false};setTimeout(connectHost,2200)}}
 function becomeHost(snap,tries=0){const np=new Peer(PFX+roomCode,PEER_OPTS);keepAlive(np);
   np.on('open',()=>{const old=peer;peer=np;mode='host';hostConn=null;try{old&&old.destroy()}catch(e){}
     G=JSON.parse(JSON.stringify(snap));const oldHost=G.players.find(p=>p.id===G.hostId);if(oldHost)oldHost.online=false;G.hostId=myId;setupHostPeer(np);broadcast()});
-  np.on('error',e=>{if(e.type==='unavailable-id'&&mode!=='host'){np.destroy();if(tries<15)setTimeout(()=>becomeHost(snap,tries+1),1000);else{toast(t$('방을 이어받지 못했어요','Could not take over the room'));goHome()}}})}
+  np.on('error',e=>{if(e.type==='unavailable-id'&&mode!=='host'){np.destroy();if(tries<6)setTimeout(()=>becomeHost(snap,tries+1),1000);else{reconn={tries:0,gone:0,mig:false};connectHost()}}})}
 setInterval(()=>{const now=Date.now();
   if(mode==='host'&&G){for(const [id,cn] of Object.entries(conns)){try{cn.open&&cn.send({t:'p'})}catch(e){}
     if(lastSeen[id]&&now-lastSeen[id]>13000){const pl=G.players.find(p=>p.id===id);delete conns[id];try{cn.close()}catch(e){}if(pl){if(G.phase==='lobby')G.players=G.players.filter(p=>p.id!==id);else pl.online=false;broadcast()}}}}
   if(mode==='client'&&hostConn){try{hostConn.open&&hostConn.send({t:'p'})}catch(e){}
     if(document.visibilityState==='visible'&&lastHeard&&now-lastHeard>12000){const cn=hostConn;hostConn=null;try{cn.close()}catch(e){}onHostLost()}}},2000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;lastHeard=Date.now();if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}}if(mode==='client'&&(!hostConn||!hostConn.open)){reconn={tries:0};setTimeout(connectHost,400)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;lastHeard=Date.now();if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}}if(mode==='client'&&(!hostConn||!hostConn.open)&&!reconn){reconn={tries:0,gone:0,mig:true};setTimeout(connectHost,400)}});
 function sayBye(){if(mode==='host')sendAll({t:'bye'})}
 addEventListener('beforeunload',sayBye);addEventListener('pagehide',sayBye);
-function goHome(){sayBye();vcLeave(true);const was=mode;mode=null;try{hostConn&&hostConn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}
+function goHome(){sayBye();vcLeave(true);const was=mode;if(was==='client'&&roomCode){try{$('#codeIn').value=roomCode}catch(e){}}reconn=null;mode=null;try{hostConn&&hostConn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}
   peer=null;hostConn=null;for(const k in conns)delete conns[k];myId=null;G=null;S=null;prevS=null;BV.anims=[];
   document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));try{history.replaceState(null,'',location.pathname)}catch(e){}show('home');if(was==='host')toast(t$('방을 닫았어요','Room closed'))}
 
@@ -962,7 +964,7 @@ const INVITE=((new URLSearchParams(location.search).get('room'))||'').replace(/\
 try{if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}
 applyLang();paintIcons();
 Render.load('/assets/',THEMEK).then(()=>applyTheme(THEMEK,true)).then(()=>{renderCrits();if(INVITE){$('#codeIn').value=INVITE;toast(t$('이름을 쓰고 입장을 눌러주세요','Enter your name and tap Join'),3500)}});
-if(window.__TEST__)window.__T={applyTheme,get S(){return S},get G(){return G},BV,act,startSolo,startGame,hostAct,Engine};
+if(window.__TEST__)window.__T={applyTheme,get S(){return S},get G(){return G},BV,act,startSolo,startGame,hostAct,Engine,hc:()=>hostConn,get mode(){return mode}};
 </script>
 </body>
 </html>
