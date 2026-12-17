@@ -245,7 +245,7 @@ function sprites(t) {
   const key = THEME + '|' + t.id + '|' + n + '|' + r; let L = spriteCache.get(key); if (L) return L;
   const base = baseSprites(t.id, n);
   const rot = (x, y) => { for (let i = 0; i < r; i++) [x, y] = [T - y, x]; return [x, y]; };
-  L = base.map(s0 => { const [x, y] = rot(s0.x, s0.y - s0.h * 0.12); return Object.assign({}, s0, { x, y: y + s0.h * 0.12 }); });
+  L = base.map(s0 => { if (s0.n === 'cloister' || s0.n === 'well' || s0.n === 'cathedral') return Object.assign({}, s0); const [x, y] = rot(s0.x, s0.y - s0.h * 0.12); return Object.assign({}, s0, { x, y: y + s0.h * 0.12 }); });
   spriteCache.set(key, L); return L;
 }
 function baseSprites(id, n) {

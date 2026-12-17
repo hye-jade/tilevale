@@ -405,6 +405,42 @@ body.myturn .hint b{color:#fff!important}
 .hand.theirs.has .hlab{display:block;color:#fff;background:var(--wc);font-weight:700;font-size:10.5px;padding:2px 8px;border-radius:999px;bottom:-11px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .deck.ready{animation:deckcall 1.1s ease-in-out infinite}
 @keyframes deckcall{50%{transform:translateY(-5px);filter:drop-shadow(0 0 10px var(--myc,#fff))}}
+/* polish pass 2 */
+body[data-theme=korean] :is(.card,.tray)::before{left:50%!important;right:auto!important;width:118px;transform:translateX(-50%);top:-3px!important;height:6px!important;border-radius:3px!important;
+  background:linear-gradient(90deg,#2f5f9e 0 19%,transparent 19% 20.25%,#b5413a 20.25% 39.25%,transparent 39.25% 40.5%,#e3b448 40.5% 59.5%,transparent 59.5% 60.75%,#fffdf7 60.75% 79.75%,transparent 79.75% 81%,#2b2a28 81%)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.18)}
+:is(.hint){color:var(--ink)!important}
+body.myturn .hint{background:var(--myc)!important;background-image:none!important;color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+body.myturn .hint::after{display:none}
+.deck i:nth-child(3)::after{content:''!important;inset:auto!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:24px;height:24px;transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5 L14.1 9.9 L22.5 12 L14.1 14.1 L12 22.5 L9.9 14.1 L1.5 12 L9.9 9.9 Z' fill='%23fff6d6'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(255,225,150,.95))}
+.rb,.frot{border:none!important;box-shadow:0 3px 10px rgba(40,30,20,.14)!important}
+.hand:not(.has) .hlab{top:50%;bottom:auto;transform:translate(-50%,-50%);white-space:normal;text-align:center;width:88%;line-height:1.25;font-size:11px;color:var(--ink2);text-shadow:none}
+.ov .tpick.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.ov .tpick.big .tp{justify-content:center;padding:0 8px 0 4px;min-width:0;font-size:12.5px;overflow:hidden;white-space:nowrap}
+.ov .tpick.big .tp i{width:28px;height:28px;flex:none}
+/* bigger player cards */
+.pc{padding:6px 16px 6px 6px!important;gap:10px!important;min-width:168px}
+.pc .av{width:46px!important;height:46px!important}.pc .av img{height:50px!important}
+.pc .nm{max-width:150px!important;font-size:13px!important}
+.pc .sc{font-size:22px!important}
+.pc .mp{height:22px!important;margin-top:4px}
+.pc .mp img{height:19px!important;margin-right:-2px!important}.pc .mp img.big{height:23px!important;margin-left:6px!important}
+.pc .mp .mc{display:none;font-size:12px;font-weight:700;color:var(--ink2);margin-left:3px;align-self:center}
+.float{font-size:64px!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:flbig 2.2s cubic-bezier(.2,1.3,.4,1) forwards!important;transform:translate(-50%,0);z-index:40}
+@keyframes flbig{0%{opacity:0;transform:translate(-50%,0) scale(.3)}12%{opacity:1;transform:translate(-50%,18px) scale(1.25)}22%{transform:translate(-50%,14px) scale(1)}70%{opacity:1;transform:translate(-50%,40px) scale(1)}100%{opacity:0;transform:translate(-50%,90px) scale(.9)}}
+.pc.rxing{animation:rxpulse .6s ease 2}
+@keyframes rxpulse{50%{transform:scale(1.08)}}
+@media (max-width:640px){
+  .hud{flex-wrap:wrap}.hud .hbtns{margin-left:auto}.hud .pchips{order:2;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-top:6px}.hud .pchips::-webkit-scrollbar{display:none}
+  .pc{min-width:0;flex:none;padding:4px 12px 4px 4px!important;gap:7px!important}
+  .pc .av{width:36px!important;height:36px!important}.pc .av img{height:39px!important}
+  .pc .nm{max-width:96px!important;font-size:11.5px!important}.pc .sc{font-size:17px!important}
+  .pc .mp{height:18px!important}.pc .mp img{display:none}.pc .mp img:first-child,.pc .mp img.big{display:block;height:17px!important}.pc .mp img.big{margin-left:4px!important}
+  .pc .mp img:first-child.u{opacity:1;filter:none}
+  .pc .mp .mc{display:block;order:1}.pc .mp img.big{order:2}
+}
+.hint{bottom:calc(var(--trayH,120px) + 26px)!important}@media (max-width:640px){.rx,.center{bottom:calc(var(--trayH,200px) + 70px)!important}}
 </style>
 </head>
 <body>
@@ -821,7 +857,7 @@ cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);cv.classList.remove
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 function tapAt(e){if(!canPlace())return;const [cx,cy]=cellAt(e);if(selectCell(cx,cy)){sfx('place');sendGhost();renderTray()}} // tapping a glowing cell also places the tile there
-function rotate(){if(!canPlace())return;if(BV.sel){if(BV.sel.rs.length<2){sfx('no');toast(t$('여기서는 이 방향으로만 맞아요','Only one direction fits here'));return}BV.sel.i=(BV.sel.i+1)%BV.sel.rs.length;BV.prefR=BV.sel.rs[BV.sel.i];
+function rotate(){if(!canPlace())return;if(BV.sel){if(BV.sel.rs.length<2){sfx('no');const isR=Engine.DEFS[S.game.cur].f.some(f=>f.t==='river');toast(isR?t$('강은 같은 방향으로 연달아 두 번 꺾을 수 없어서 이 방향만 돼요','The river can\'t bend the same way twice in a row, so only this direction fits'):t$('여기서는 이 방향으로만 맞아요','Only one direction fits here'),3200);return}BV.sel.i=(BV.sel.i+1)%BV.sel.rs.length;BV.prefR=BV.sel.rs[BV.sel.i];
     if(BV.pm&&!Engine.spotsFor(S.game,BV.sel.x,BV.sel.y,S.game.cur,curR()).some(s=>s.i===BV.pm.fi))BV.pm=null;BV.rotAnim=performance.now();sendGhost()}
   else BV.prefR=(BV.prefR+1)%4;sfx('rot');renderTray();BV.dirty=true}
 function endTurn(){if(!BV.sel||!canPlace())return;const r=curR();BV.committed=BV.sel.x+','+BV.sel.y;BV.pend={x:BV.sel.x,y:BV.sel.y,r,pm:BV.pm,seq:S.game.seq,id:S.game.cur,mine:1,t:performance.now()};act({t:'turn',x:BV.sel.x,y:BV.sel.y,r,fi:BV.pm?BV.pm.fi:null,big:BV.pm?BV.pm.big:false});BV.sel=null;BV.pm=null;renderTray()}
@@ -829,7 +865,7 @@ function backToHand(){if(!BV.sel)return;BV.sel=null;BV.pm=null;sendGhost();rende
 let ghT=0;function sendGhost(){if(mode==='solo')return;clearTimeout(ghT);ghT=setTimeout(()=>{if(BV.sel)act({t:'gh',x:BV.sel.x,y:BV.sel.y,r:curR(),pm:BV.pm});else act({t:'gh',x:null})},60)}
 function onGhost(d){BV.ghost=d.x==null?null:d;BV.dirty=true}
 function onRx(d){const el=document.createElement('div');el.className='float';el.textContent=d.e;
-  const chip=document.querySelector(`.pc[data-p="${CSS.escape(d.pid)}"]`);const r=chip?chip.getBoundingClientRect():{left:innerWidth/2,bottom:80,width:0};el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.bottom+4)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1900);sfx('pop')}
+  const chip=document.querySelector(`.pc[data-p="${CSS.escape(d.pid)}"]`);const r=chip?chip.getBoundingClientRect():{left:innerWidth/2,bottom:80,width:0};el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.bottom+4)+'px';document.body.appendChild(el);if(chip){chip.classList.remove('rxing');void chip.offsetWidth;chip.classList.add('rxing')}setTimeout(()=>el.remove(),1900);sfx('pop')}
 document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
   if(e.key==='r'||e.key==='R')rotate();else if(e.key==='d'||e.key==='D')drawTile();else if(e.key==='Enter')endTurn();else if(e.key==='Escape')backToHand();
   else if(e.key===' '){e.preventDefault();fitView()}else if(e.key==='+'||e.key==='=')zoomAt(1.2,BV.W/2,BV.H/2);else if(e.key==='-')zoomAt(1/1.2,BV.W/2,BV.H/2)});
@@ -864,6 +900,7 @@ function onState(s,local){const prev=prevS;prevS=JSON.parse(JSON.stringify(s));
   computeCands();if(BV.sel&&candCells&&!candCells[BV.sel.x+','+BV.sel.y])BV.sel=null;
   renderHUD();renderTray();vcUI();vcSync();BV.dirty=true}
 function josa(w,a,b){const c=(w||'').charCodeAt((w||'').length-1);return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?a:b):b}
+(()=>{const tr=document.querySelector('.tray');if(tr&&window.ResizeObserver)new ResizeObserver(()=>{document.getElementById('game').style.setProperty('--trayH',tr.offsetHeight+'px')}).observe(tr)})();
 function turnBanner(g){const P=g.players[g.turn];const me=P.id===myId;const el=$('#turnban');el.style.setProperty('--wc',HEX[P.color]);
   el.innerHTML=`<img src="${IMGSRC(P.color)}"><span>${me?t$('내 차례!','Your turn!'):esc(P.name)+t$('의 차례','\'s turn')}${me?`<small>${t$('덱에서 타일을 뽑으세요','Draw a tile from the deck')}</small>`:''}</span>`;
   el.className=me?'':'sm';void el.offsetWidth;el.classList.add('go');
@@ -880,7 +917,7 @@ function scoreFx(evs,pg,g,t0,final){if(!evs||!evs.length)return;let i=0;
       sfx(ev.pts>=10?'big':'score');BV.dirty=true},t0-performance.now()+d+(final?0:550))}}
 function pname(p){return p.id===myId?p.name+t$(' (나)',' (you)'):p.name}
 function renderHUD(){const g=S.game;
-  $('#pchips').innerHTML=g.players.map((P,i)=>{const L=S.players.find(p=>p.id===P.id)||{};const mp=Array.from({length:7},(_,j)=>`<img class="${j<P.meeples?'':'u'}" src="${IMGSRC(P.color)}">`).join('')+(S.game.opts.inns?`<img class="big ${P.big?'':'u'}" src="${IMGSRC(P.color)}">`:'');
+  $('#pchips').innerHTML=g.players.map((P,i)=>{const L=S.players.find(p=>p.id===P.id)||{};const mp=Array.from({length:7},(_,j)=>`<img class="${j<P.meeples?'':'u'}" src="${IMGSRC(P.color)}">`).join('')+`<b class="mc">×${P.meeples}</b>`+(S.game.opts.inns?`<img class="big ${P.big?'':'u'}" src="${IMGSRC(P.color)}">`:'');
     return `<div class="pc${i===g.turn&&!g.over?' turn':''}${L.online===false&&!L.bot?' off':''}" data-p="${esc(P.id)}" style="--c:${HEX[P.color]}"><span class="av"><img src="${IMGSRC(P.color)}"></span><span><div class="nm">${esc(pname(P))}${L.bot?' <span class="bt">BOT</span>':''}</div><div class="sc">${P.score}</div><div class="mp">${mp}</div></span></div>`}).join('')}
 function renderTray(){const g=S&&S.game;if(!g)return;const P=g.players[g.turn];const mine=myTurn();const me=g.players.find(p=>p.id===myId);
   const deckN=g.deck.length+(g.cur&&!g.drawn?1:0);$('#deckN').textContent=deckN;const deck=$('#deck');deck.classList.toggle('ready',canDraw());deck.classList.toggle('empty',!deckN);deck.style.setProperty('--n',Math.min(3,deckN));
