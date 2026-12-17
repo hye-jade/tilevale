@@ -323,7 +323,9 @@ function finalScore(g) {
     else pts = value(G, true);
     const win = owners(G);
     for (const pi of win) g.players[pi].score += pts, g.players[pi].bd[G.t] = (g.players[pi].bd[G.t] || 0) + pts;
-    ev.push({ t: G.t, pts, win, tiles: [...G.tiles], m: G.m.map(m => m.k), final: 1 });
+    const ev1 = { t: G.t, pts, win, tiles: [...G.tiles], m: G.m.map(m => m.k), final: 1 };
+    if (G.t === 'field') { const cs = [...G.cities].filter(c => groups[c] && groups[c].done); ev1.nc = cs.length; ev1.cities = cs.map(c => [...groups[c].tiles]); }
+    ev.push(ev1);
   }
   g.over = true; g.phase = 'over'; g.final = ev; return ev;
 }
